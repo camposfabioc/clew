@@ -1,0 +1,3 @@
+alpha | blocked | none:
+01 blocked by 02
+02 blocked by 01

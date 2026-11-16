@@ -1,0 +1,2 @@
+alpha | resolving | /clew:resolve | same session
+beta | ready to build | /clew:implement 02 | new session
