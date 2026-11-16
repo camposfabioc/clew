@@ -1,0 +1,9 @@
+{
+  "name": "clew",
+  "version": "0.1.0",
+  "description": "Agent skills that take an idea through design, fresh-eyes review, tickets, implementation and code review.",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/camposfabioc/clew",
+  "keywords": ["design", "review", "tdd", "workflow"],
+  "agents": []
+}

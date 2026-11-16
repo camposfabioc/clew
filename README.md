@@ -1,0 +1,83 @@
+# clew
+
+Agent skills that take an idea through design, fresh-eyes review, tickets, implementation and code review. The name comes from the clew, the ball of thread Ariadne gave Theseus: the files on disk carry you from one step to the next.
+
+Each skill starts with no memory and reads the state from files. Decisions stay with you, in the main session. Critique comes from fresh eyes: a reviewer that starts with no conversation history and sees only a closed list of files.
+
+## Install
+
+Requires Claude Code 2.1.271 or later.
+
+```sh
+claude plugin marketplace add camposfabioc/clew
+claude plugin install clew@clew
+```
+
+## The flow
+
+"Main session" means the conversation where you decide. "Fresh eyes" means a reviewer subagent with no conversation history. Every arrow between commands is a command you type; no skill runs the next one. The source of this diagram is [references/flow.md](references/flow.md).
+
+```text
+ IDEA
+  │
+  ▼
+ /clew:interview ........ main session ....► .scratch/<f>/brief.md
+  │                                          (+ GLOSSARY.md, docs/adr/)
+  ▼
+ /clew:design ........... main session ....► docs/designs/<f>.md   Status: draft
+  │
+  ▼
+ /clew:review-design quick | full .. fresh eyes ..► reviews/<date>-<level>.md
+  │                                                 Status: reviewed
+  ▼
+ /clew:resolve .......... main session: user accepts or rejects each finding
+  │    ├── nothing accepted ───────────────────────────────► Status: approved
+  │    └── doc edited ──► /clew:review-design recheck .. fresh eyes
+  │                           ├── nothing found ────────────► Status: approved
+  │                           └── findings ──► /clew:resolve again
+  ▼
+ /clew:tickets .......... main session ....► tickets (ready, Blocked by)
+  ▼
+ ┌── for each ticket, in a NEW session ─────────────────────────────────┐
+ │ /clew:implement <NN> ── runs tdd ──► tests + type check shown,       │
+ │                                      commit; ticket: in-review       │
+ │ /clew:review-code <NN> .. fresh eyes ..► reviews/<date>-code-<NN>.md │
+ │    ├── no findings ───────────────────────────────► ticket: done     │
+ │ /clew:resolve (only if findings)                                     │
+ │    ├── nothing accepted ──────────────────────────► ticket: done     │
+ │    └── code fixed, tests re-run, fix commit                          │
+ │          ──► /clew:review-code <NN> recheck .. fresh eyes ..         │
+ │                ├── nothing found ─────────────────► ticket: done     │
+ │                └── findings ──► /clew:resolve again                  │
+ └──────────────────────────────────────────────────────────────────────┘
+  ▼
+ feature complete
+
+ /clew:next  (any time: reads the files above, says where each feature is
+              and which command comes next)
+```
+
+## Skills
+
+| Skill | What it does | Runs in |
+|---|---|---|
+| none yet | The plugin shell and shared references exist; the skills are added in later build stages | |
+
+## Setup in your project
+
+*   Add `.scratch/` to `.gitignore`. It holds working state for one person in one clone: briefs, reports, tickets and the feature log.
+*   Give `CLAUDE.md` the single line `@AGENTS.md`. Claude Code reads `CLAUDE.md` and does not read `AGENTS.md`.
+
+## Credits
+
+clew is derived, with attribution, from:
+
+*   [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) (EGM) by Google, Apache 2.0: the review discipline. EGM's terms map to clew's: elephant → main session, goldfish → fresh eyes.
+*   [Matt Pocock's skills](https://github.com/mattpocock/skills), MIT: the interview and the ticket-to-code flow.
+*   [Superpowers](https://github.com/obra/superpowers), MIT: two borrowed ideas, how to handle review feedback and not reporting work as done without running the checks.
+
+The text is rewritten, not copied. [NOTICE](NOTICE) lists each source, its version and its license.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

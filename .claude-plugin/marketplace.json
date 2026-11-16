@@ -1,0 +1,11 @@
+{
+  "name": "clew",
+  "owner": { "name": "camposfabioc" },
+  "plugins": [
+    {
+      "name": "clew",
+      "source": "./",
+      "description": "Agent skills that take an idea through design, fresh-eyes review, tickets, implementation and code review."
+    }
+  ]
+}
