@@ -63,6 +63,8 @@ claude plugin install clew@clew
 |---|---|---|
 | `/clew:interview` | Asks rounds of numbered questions with recommended answers, keeps the glossary and ADRs, and writes the brief | main session |
 | `/clew:design` | Writes the whole design doc from the brief after one round of questions, and asks for one approval | main session |
+| `/clew:review-design` | `quick`: one fresh-eyes reviewer stress-tests the design doc. `recheck`: a reviewer reads only the edits that `resolve` made. Writes a review report and sets the doc's `Status:` | fresh eyes |
+| `/clew:resolve` | Walks the open findings of a design review report; you accept or reject each one, and it edits the doc and records rejections in "Alternatives Considered" | main session |
 
 The other skills in the flow above are added in later build stages.
 
