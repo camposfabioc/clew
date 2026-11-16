@@ -99,8 +99,9 @@ Blocked by: <NN>, <NN>
 Commit: <sha>
 ```
 
+*   The first line of the file is `# <title>`; `implement` uses it in its commit message.
 *   `Blocked by:` is `Blocked by: none` when nothing blocks the ticket.
-*   `Commit:` is absent until `implement` has committed; then it holds the sha of that commit. The ticket's diff is `<Commit>^..<Commit>`.
+*   `Commit:` is absent until `implement` has committed; then it sits directly below the `Blocked by:` line and holds the full sha of that commit. The ticket's diff is `<Commit>^..<Commit>`.
 *   `Status:` changes only as described in the design doc, "Tickets": `tickets` creates `ready`; `implement` sets `in-progress`, then `in-review`; `review-code` or `resolve` sets `done`.
 
 ## Fix commit
