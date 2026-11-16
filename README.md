@@ -61,7 +61,10 @@ claude plugin install clew@clew
 
 | Skill | What it does | Runs in |
 |---|---|---|
-| none yet | The plugin shell and shared references exist; the skills are added in later build stages | |
+| `/clew:interview` | Asks rounds of numbered questions with recommended answers, keeps the glossary and ADRs, and writes the brief | main session |
+| `/clew:design` | Writes the whole design doc from the brief after one round of questions, and asks for one approval | main session |
+
+The other skills in the flow above are added in later build stages.
 
 ## Setup in your project
 
