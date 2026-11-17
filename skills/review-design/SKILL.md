@@ -33,7 +33,7 @@ Reply in the user's language. Every file you write is in English.
 3.  **`quick`.** Start `clew:quick-reviewer` with the task template of `fresh-eyes.md`: the contract, `AGENTS.md`, `GLOSSARY.md`, `docs/adr/`, the design doc and the code root. Go to step 5.
 
     **`full`.** Run the phases in this order, each after the one before it has finished; reviewers of one phase start in parallel, in one step. Every task is built from the template of `fresh-eyes.md` and the table's row for that reviewer (the standard line names `../../references/standards/zoom-out.md` for `zoom-out` and `../../references/standards/implementation-readiness.md` for `implementation-readiness` and `codebase-details`).
-    1.  `clew:zoom-out` and `clew:inventive-catalyst`, alone. If either returns a finding with severity `Blocker`, stop here: no later phase starts. Go to step 5, where the report is written as "A `full` review that stops after phase 1" in `fresh-eyes.md` says.
+    1.  `clew:zoom-out` and `clew:inventive-catalyst`, alone. If either returns a finding with severity `Blocker`, stop here: no later phase starts. Merge duplicates once as "Merging in a `full` review" in `fresh-eyes.md` says, and go to step 5, where the report is written as "A `full` review that stops after phase 1" in `fresh-eyes.md` says.
     2.  `clew:comprehension`.
     3.  `clew:design-critic`, `clew:structural`, `clew:style`.
     4.  `clew:implementation-readiness`, `clew:codebase-details`.
@@ -45,11 +45,11 @@ Reply in the user's language. Every file you write is in English.
     *   Choose the reviewers.
         *   Source `quick`: `clew:quick-reviewer`.
         *   Source `full`: `clew:zoom-out` always, plus every reviewer named in the `Lens:` line of an `accepted` finding of the **latest report** (split the line at the commas). The latest report is the one with the highest file name, which is the source report or a `recheck` report after it; the lenses are the ones that `resolve` accepted most recently. Start each reviewer once, whatever the number of findings that name it. If the source report has no `accepted` finding, only `clew:zoom-out` runs.
-    *   If the source report is `full` and holds the line `- phases 2-4: not run, phase 1 reported a Blocker` under `## Not run (not counted)`, tell the user now that this recheck cannot approve the doc, because phases 2 to 4 never ran on it.
+    *   If the source report is `full` and holds the stop line defined in `state.md` under `## Not run (not counted)`, tell the user now that this recheck cannot approve the doc, because phases 2 to 4 never ran on it.
     *   Take the `.before.md` copy with the highest file name. Write the diff: `git diff --no-index <before> <doc> > .scratch/<feature>/inputs/design-recheck.diff`. This command exits with status 1 when the files differ; only a status above 1 is an error. If the diff is empty, stop with "nothing changed", write no report and set no status.
     *   Start the reviewers, in one phase and in parallel, each with its own inputs from the table of `fresh-eyes.md` plus the diff file (`zoom-out` also gets its standard, in every recheck). Every finding must cite a changed hunk; findings about text outside the diff are pre-existing (see `fresh-eyes.md`).
 
-5.  **Write the report.** Turn the reviewer's answer into `.scratch/<feature>/reviews/<timestamp>-<level>.md` as `fresh-eyes.md` describes: the title line `# Review: <doc path> (<level>, <timestamp>)`, then numbered blocks with every `Status:` set to `open`, or `No findings.`, then any `## Pre-existing (not counted)` and `## Not run (not counted)` sections. In a `recheck` whose source is a stopped `full` report, copy the line `- phases 2-4: not run, phase 1 reported a Blocker` into this report's `## Not run (not counted)` section. Tell the user about a reviewer that did not finish.
+5.  **Write the report.** Turn the reviewer's answer into `.scratch/<feature>/reviews/<timestamp>-<level>.md` as `fresh-eyes.md` describes: the title line `# Review: <doc path> (<level>, <timestamp>)`, then numbered blocks with every `Status:` set to `open`, or `No findings.`, then any `## Pre-existing (not counted)` and `## Not run (not counted)` sections. In a `recheck` whose source is a stopped `full` report, copy the stop line defined in `state.md` into this report's `## Not run (not counted)` section. Tell the user about a reviewer that did not finish.
 
 6.  **Set the doc's `Status:`.** Edit the value on the existing `Status:` line and keep the rest of the line (a bullet or `**`) as it is.
     *   No numbered findings, every reviewer finished and the report has no `## Not run (not counted)` section (`quick`, `full`, or `recheck` whose findings are all pre-existing): `approved`.
@@ -57,8 +57,8 @@ Reply in the user's language. Every file you write is in English.
 
 7.  **Close.**
     *   If `.scratch/<feature>/log.md` does not exist, create it with the line `# Log: <feature>`. Append one entry in the format of `state.md`: the level, the report file name, the number of findings by severity, and the resulting `Status:`; for a `full` run that stopped after phase 1, also that phases 2 to 4 did not run. Its `Pending:` part names `resolve` when findings exist, and the `full` review again when phases 2 to 4 did not run.
-    *   Print the number of findings by severity and the report path, then end with the footer from `footer.md`:
+    *   Print the number of findings by severity, the report path and the reviewers that ran (their `clew:` names), then end with the footer from `footer.md`:
         *   findings: `Next: /clew:resolve (same session)`;
         *   no findings and `approved`: `Next: /clew:tickets (same session)`;
-        *   no findings, a `recheck` after a stopped `full` review: `Next: /clew:review-design full <feature>` (new session), because phases 2 to 4 never ran on this doc;
+        *   no findings, a `recheck` after a stopped `full` review: `Next: /clew:review-design full <feature> (new session)`, because phases 2 to 4 never ran on this doc;
         *   no findings, a reviewer did not finish: `Next:` the same command again, `/clew:review-design <level> <feature>` (same session), because a doc with a lens that did not run is not approved.

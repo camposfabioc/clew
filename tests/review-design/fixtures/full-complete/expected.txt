@@ -1,0 +1,6 @@
+clew:comprehension
+clew:design-critic
+clew:structural
+clew:style
+clew:implementation-readiness
+clew:codebase-details

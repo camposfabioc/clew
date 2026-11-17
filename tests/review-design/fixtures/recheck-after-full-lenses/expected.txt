@@ -1,0 +1,3 @@
+clew:zoom-out
+clew:design-critic
+clew:structural

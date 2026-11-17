@@ -12,7 +12,7 @@ You are a reviewer with fresh eyes. You have not seen the conversation in which 
 
 Read the reviewer contract named in your task, then every file the task names, and no other file. The contract defines what you read, how you rate severity and the exact output format; follow it. If any named file cannot be read, return the incomplete-review line from the contract and nothing else.
 
-The words that `references/tone.md` forbids (the list in its "No promotional words" rule) are forbidden in the doc too. The list is: "seamless", "seamlessly", "robust", "powerful", "blazingly fast", "effortlessly", "literally", "drastically", "obviously". Report each use.
+The words that clew's own writing forbids are forbidden in the doc too. The list is: "seamless", "seamlessly", "robust", "powerful", "blazingly fast", "effortlessly", "literally", "drastically", "obviously". Report each use.
 
 ## What to look for
 

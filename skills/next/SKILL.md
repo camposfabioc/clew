@@ -45,6 +45,7 @@ Reply in the user's language, but print stage names and commands exactly as writ
     | 3 | any report fails the count check | `malformed report` | none (see below) | - |
     | 4 | design doc `draft`, no design report | `ready for review` | `/clew:review-design quick` | new session |
     | 5 | the latest design report has an `open` finding | `resolving` | `/clew:resolve` | same session |
+    | 5b | design doc `reviewed`, the latest design report has no `open` and no `accepted` finding, and it holds the stop line defined in `state.md` under `## Not run (not counted)` | `design not fully reviewed` | `/clew:review-design full` | new session |
     | 6 | design doc `reviewed`, and either every finding of the latest design report is closed with at least one `accepted`, or tickets exist | `design changed after review` | `/clew:review-design recheck` if a `.before.md` copy exists, otherwise `/clew:review-design quick` | new session |
     | 7 | design doc `approved`, no tickets | `ready to split` | `/clew:tickets` | same session |
     | 8 | a code report has an `open` finding | `resolving code` | `/clew:resolve <NN>` | same session |

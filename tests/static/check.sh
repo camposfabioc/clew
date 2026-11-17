@@ -12,7 +12,7 @@ for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
   python3 -m json.tool "$f" >/dev/null 2>&1 || bad "$f is not valid JSON"
 done
 
-# The eleven reviewers exist, are listed in plugin.json, and carry the isolation fields.
+# Every reviewer exists, are listed in plugin.json, and carry the isolation fields.
 expected="quick-reviewer zoom-out inventive-catalyst comprehension design-critic structural style implementation-readiness codebase-details code-standards code-spec"
 for name in $expected; do
   f="agents/$name.md"
@@ -43,7 +43,7 @@ done
 for s in zoom-out implementation-readiness; do
   [ -f "references/standards/$s.md" ] || bad "references/standards/$s.md is missing"
 done
-for n in zoom-out; do grep -q 'standards/zoom-out.md' "agents/$n.md" 2>/dev/null || bad "agents/$n.md does not name standards/zoom-out.md"; done
+grep -q 'standards/zoom-out.md' agents/zoom-out.md 2>/dev/null || bad "agents/zoom-out.md does not name standards/zoom-out.md"
 for n in implementation-readiness codebase-details; do
   grep -q 'standards/implementation-readiness.md' "agents/$n.md" 2>/dev/null || bad "agents/$n.md does not name standards/implementation-readiness.md"
 done
