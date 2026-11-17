@@ -5,5 +5,17 @@
   "license": "Apache-2.0",
   "repository": "https://github.com/camposfabioc/clew",
   "keywords": ["design", "review", "tdd", "workflow"],
-  "agents": ["./agents/quick-reviewer.md", "./agents/code-standards.md", "./agents/code-spec.md"]
+  "agents": [
+    "./agents/quick-reviewer.md",
+    "./agents/zoom-out.md",
+    "./agents/inventive-catalyst.md",
+    "./agents/comprehension.md",
+    "./agents/design-critic.md",
+    "./agents/structural.md",
+    "./agents/style.md",
+    "./agents/implementation-readiness.md",
+    "./agents/codebase-details.md",
+    "./agents/code-standards.md",
+    "./agents/code-spec.md"
+  ]
 }

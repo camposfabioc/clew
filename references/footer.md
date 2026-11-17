@@ -117,6 +117,14 @@ Next: /clew:review-code 01 recheck (new session)
 Alternatives: none
 ```
 
+After a `review-design recheck` that follows a `full` review stopped in phase 1, with no findings:
+
+```text
+---
+Next: /clew:review-design full (new session)
+Alternatives: none
+```
+
 After the last ticket is `done`:
 
 ```text

@@ -26,12 +26,16 @@ Never name the brief, the feature log, a review report or any file under `.scrat
 | Reviewer | Also receives |
 |---|---|
 | `quick-reviewer` | the design doc and the code root |
+| `zoom-out` | the design doc, `references/standards/zoom-out.md` and the code root |
+| `inventive-catalyst`, `comprehension`, `design-critic`, `structural`, `style` | the design doc |
+| `implementation-readiness` | the design doc and `references/standards/implementation-readiness.md` |
+| `codebase-details` | the design doc, `references/standards/implementation-readiness.md` and the code root |
 | `code-standards` | the ticket, the patch of its commit and the code root |
 | `code-spec` | the ticket, the patch of its commit, the design doc and the code root |
 | `code-standards` in a code recheck | the ticket, the patch of the fix commit and the code root |
 | `code-spec` in a code recheck | the ticket, the patch of the fix commit, the design doc and the code root |
 
-Later stages add rows for the other reviewers. In a design `recheck`, each reviewer receives what it normally receives plus `.scratch/<feature>/inputs/design-recheck.diff`. In a code recheck, the patch of the fix commit replaces the patch of the ticket's commit; it is not added to it.
+In a design `recheck`, each reviewer receives what it normally receives plus `.scratch/<feature>/inputs/design-recheck.diff`. In a code recheck, the patch of the fix commit replaces the patch of the ticket's commit; it is not added to it.
 
 The ticket is `.scratch/<feature>/tickets/<NN>-<slug>.md`; the patch is `.scratch/<feature>/inputs/code-<NN>.patch`, or `code-<NN>-recheck.patch` for a recheck. Reviewers cannot run `git`, so `review-code` writes the patch before it starts them.
 
@@ -49,6 +53,7 @@ Project instructions: <absolute path of AGENTS.md>
 Glossary: <absolute path of GLOSSARY.md>
 Architecture decision records (every file in the directory): <absolute path of docs/adr/>
 Design doc: <absolute path of the design doc>
+Standard: <absolute path of the standard, for the reviewers that receive one>
 Ticket: <absolute path of the ticket file>
 Patch of the commit: <absolute path of code-<NN>.patch>
 Patch of the fix commit (code recheck only): <absolute path of code-<NN>-recheck.patch>
@@ -58,11 +63,11 @@ Code root (every file under it, except .scratch/): <absolute path of the reposit
 Return your answer in the format of the reviewer contract.
 ```
 
-Delete the lines that do not apply: a missing project file; the ticket and the patch lines for a design review; the design doc for `code-standards`; the diff of a design recheck outside a design recheck; the code root for a reviewer that does not receive it. A code recheck keeps one patch line only, `Patch of the fix commit`, and drops `Patch of the commit`.
+Delete the lines that do not apply: a missing project file; the ticket and the patch lines for a design review; the design doc for `code-standards`; the standard line for a reviewer that receives none; the diff of a design recheck outside a design recheck; the code root for a reviewer that does not receive it. A code recheck keeps one patch line only, `Patch of the fix commit`, and drops `Patch of the commit`.
 
 ## Running reviewers
 
-*   Reviewers of one phase start in parallel, in one step. Phases run in order, each after the previous one finishes. `quick` and `recheck` after `quick` have one reviewer and one phase. `review-code` has one phase of two reviewers, `code-standards` and `code-spec`, for a review and for a recheck.
+*   Reviewers of one phase start in parallel, in one step. Phases run in order, each after the previous one finishes. `quick` and `recheck` after `quick` have one reviewer and one phase. `full` has four phases (`zoom-out` and `inventive-catalyst`; `comprehension`; `design-critic`, `structural` and `style`; `implementation-readiness` and `codebase-details`), and phase 1 runs alone: the later phases start only if it reports no `Blocker`. A `recheck` after `full` has one phase: `zoom-out` and the accepted lenses, in parallel. `review-code` has one phase of two reviewers, `code-standards` and `code-spec`, for a review and for a recheck.
 *   A reviewer returns text. Only the main session writes reports.
 *   Do not edit, reorder, reword or re-rate a reviewer's findings, and do not drop one. If you disagree with a finding, that is for `resolve`.
 
@@ -75,7 +80,7 @@ For each reviewer, read its answer:
 *   A list of findings: one block each.
 *   Anything else (text that is neither of these, or a finding without `Severity:`): treat it as an incomplete review with the reason `unreadable output`. Do not repair it.
 
-Number the blocks `F1`, `F2`, … across the whole report, most severe first, and keep the reviewer's order within a severity. With two reviewers, a block of the first reviewer in the table's order (`code-standards` before `code-spec`) goes before a block of the other at the same severity. Do not merge two findings that cite the same line; each keeps its own lens. Write each block like this:
+Number the blocks `F1`, `F2`, … across the whole report, most severe first, and keep the reviewer's order within a severity. With two reviewers, a block of the first reviewer in the table's order (`code-standards` before `code-spec`) goes before a block of the other at the same severity. Only a `full` review merges findings (next section); in every other review, two findings that cite the same line stay two blocks, each with its own lens. Write each block like this:
 
 ```text
 ## F1: The recheck reviewer is not named
@@ -89,10 +94,23 @@ Resolution:
 ```
 
 *   `Severity:` is the reviewer's severity mapped `Blocker` → `high`, `Major` → `medium`, `Nit` → `low`.
-*   `Lens:` is the name of the reviewer that raised it (`code-standards` and `code-spec` in a code report).
+*   `Lens:` is the name of the reviewer that raised it (`code-standards` and `code-spec` in a code report). A merged finding lists every reviewer that raised it.
 *   `Where:`, `Evidence:` and `Suggested change:` are the reviewer's own lines, unchanged. In a recheck the `Hunk:` line stays after `Where:`.
 *   `Resolution:` is empty; `resolve` fills it.
 *   In a recheck (design or code), a finding with `Pre-existing: yes` does not become a numbered block. It goes under the final heading `## Pre-existing (not counted)` as a plain block with no `Status:` line. A recheck whose findings are all pre-existing counts as a review with no findings.
 *   `## Pre-existing (not counted)` comes before `## Not run (not counted)` when both are present.
 
 A report with no numbered findings has the line `No findings.` under the title (and any `Not run` heading below it).
+
+## Merging in a `full` review
+
+After all the phases that ran, and before you number the blocks, merge duplicates once. The merge does not drop, reword or re-rate a finding: it removes a block only when another block says the same thing.
+
+*   Two findings are duplicates only when they cite the same section in `Where:` and describe the same defect. If you are not sure, they are not duplicates: leave both.
+*   The merged block **is** the block of the finding with the highest severity, unchanged: its claim, `Severity:`, `Where:`, `Evidence:` and `Suggested change:` are the reviewer's own words. On equal severity it is the block of the reviewer that comes first in phase order and, within a phase, in the order the phase lists its reviewers (see "Running reviewers"). The other blocks of the group are not shown.
+*   `Lens:` of the merged block lists every reviewer in the group, in that same order, separated by `, `. No lens that raised the defect is lost, because `recheck` reads the line to choose its reviewers.
+*   Number the blocks as above, most severe first. At equal severity, a finding of an earlier phase goes before one of a later phase, and within a phase the order in which "Running reviewers" lists its reviewers applies.
+
+## A `full` review that stops after phase 1
+
+If `zoom-out` or `inventive-catalyst` returns a finding with severity `Blocker`, no later phase starts. A `Blocker` from these two lenses means a scope or premise problem by definition (their files say so; see the reviewer contract), so every phase 1 `Blocker` stops the run and you do not classify it yourself. Write the report with the findings of phase 1 only, then, under `## Not run (not counted)`, the line `- phases 2-4: not run, phase 1 reported a Blocker` (after the line of any reviewer that did not finish). Tell the user that the later phases did not run and that the doc is not approved.

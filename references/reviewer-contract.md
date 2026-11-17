@@ -28,6 +28,8 @@ The rules every fresh-eyes reviewer follows. The skill that starts a reviewer pa
 
 The skill maps them to `high`, `medium` and `low` in the report.
 
+Two reviewers define `Blocker` more narrowly in their own files: `zoom-out` and `inventive-catalyst`. For them it means a problem of **scope or premise** only, and a `Blocker` from either one stops a full review before its later phases run. Neither uses `Blocker` for anything else.
+
 ## Output
 
 For each finding, in this form and with no text before or after the list:

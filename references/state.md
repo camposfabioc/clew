@@ -65,7 +65,7 @@ Format:
 ## F1: <one-line claim>
 Status: open
 Severity: high | medium | low
-Lens: <reviewer>
+Lens: <reviewer>[, <reviewer>]
 <evidence and explanation>
 Resolution: <filled by resolve: what changed, or why rejected>
 
@@ -74,10 +74,11 @@ Resolution: <filled by resolve: what changed, or why rejected>
 
 *   `Status:` takes exactly `open`, `accepted` or `rejected`, in lower case, on the line after the heading.
 *   `resolve` changes only the `Status:` line and fills `Resolution:`. For a code report it also writes `Fix commit: <sha>` on a line at the end of the report.
+*   `Lens:` holds one reviewer name. A finding that a `full` review merged from duplicates (see `fresh-eyes.md`) holds every reviewer that raised it, separated by `, `. A skill that needs the lenses of a finding splits the line at the commas.
 *   Reviewer severities map as `Blocker` → `high`, `Major` → `medium`, `Nit` → `low`.
 *   Two final headings have no `Status:` line and are not findings:
     *   `## Pre-existing (not counted)`: problems a recheck found outside the diff.
-    *   `## Not run (not counted)`: one line `- <lens>: <reason>` for each reviewer that did not finish. A review with a lens under this heading never sets `approved`.
+    *   `## Not run (not counted)`: one line `- <lens>: <reason>` for each reviewer that did not finish. A `full` review that stopped after phase 1 adds the line `- phases 2-4: not run, phase 1 reported a Blocker`. A `recheck` whose source `full` report has that line copies it. A review with a line under this heading never sets `approved`.
 
 ### Count check
 

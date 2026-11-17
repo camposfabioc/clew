@@ -1,0 +1,2 @@
+.scratch/demo/reviews/*-recheck.md|- phases 2-4: not run, phase 1 reported a Blocker
+docs/designs/demo.md|Status: reviewed
