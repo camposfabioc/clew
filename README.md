@@ -64,13 +64,14 @@ claude plugin install clew@clew
 | `/clew:interview` | Asks rounds of numbered questions with recommended answers, keeps the glossary and ADRs, and writes the brief | main session |
 | `/clew:design` | Writes the whole design doc from the brief after one round of questions, and asks for one approval | main session |
 | `/clew:review-design` | `quick`: one fresh-eyes reviewer stress-tests the design doc. `recheck`: a reviewer reads only the edits that `resolve` made. Writes a review report and sets the doc's `Status:` | fresh eyes |
-| `/clew:resolve` | Walks the open findings of a design review report; you accept or reject each one, and it edits the doc and records rejections in "Alternatives Considered" | main session |
+| `/clew:resolve` | Walks the open findings of a review report; you accept or reject each one. For a design report it edits the doc and records rejections in "Alternatives Considered"; for a code report it fixes the code, re-runs the tests and the type check, and commits the fixes as one commit | main session |
 | `/clew:tickets` | Splits an approved design doc into thin vertical-slice tickets with blocking edges, shows you the list, and writes one local ticket file for each | main session |
 | `/clew:implement` | Builds one ticket test-first through `tdd`, shows the test and type check output, commits by path and sets the ticket to `in-review`. Run it in a fresh session | new session |
+| `/clew:review-code` | Two fresh-eyes reviewers, Standards and Spec, read the patch of one ticket's commit. `recheck`: they read only the fix commit that `resolve` made. Writes a code review report and sets the ticket to `done` when nothing is found | fresh eyes |
 | `/clew:tdd` | The rules of the red → green loop and of seams (where a test may replace a dependency); `implement` follows it, and the agent may also use it when you ask for test-first work | inside `implement` |
 | `/clew:next` | Reads the files of every feature in `.scratch/` and prints, one line each, the stage and the command that comes next, without running it. `next help` prints the flow map and the skill list | main session |
 
-The other skills in the flow above are added in later build stages.
+`/clew:review-design full` is added in a later build stage.
 
 ## Setup in your project
 
