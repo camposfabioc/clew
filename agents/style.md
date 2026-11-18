@@ -1,6 +1,6 @@
 ---
 name: style
-description: Fresh-eyes reviewer that checks the writing of a design doc: clarity, brevity, objectivity and the banned words (the list below, a copy of the one in references/tone.md). Phase 3 of /clew:review-design full; used again in a recheck when its finding was accepted.
+description: Fresh-eyes reviewer that checks the writing of a design doc: clarity, brevity, objectivity and the banned words. Phase 3 of /clew:review-design full; used again in a recheck when its finding was accepted.
 tools: [Read, Grep, Glob]
 model: inherit
 omitClaudeMd: true
