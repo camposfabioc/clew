@@ -1,3 +1,5 @@
+clew:zoom-out
+clew:inventive-catalyst
 clew:comprehension
 clew:design-critic
 clew:structural

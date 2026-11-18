@@ -60,5 +60,5 @@ Reply in the user's language. Every file you write is in English.
     *   Print the number of findings by severity, the report path and the reviewers that ran (their `clew:` names), then end with the footer from `footer.md`:
         *   findings: `Next: /clew:resolve (same session)`;
         *   no findings and `approved`: `Next: /clew:tickets (same session)`;
-        *   no findings, a `recheck` after a stopped `full` review: `Next: /clew:review-design full <feature> (new session)`, because phases 2 to 4 never ran on this doc;
+        *   no findings, a `recheck` after a stopped `full` review: `Next: /clew:review-design full (new session)`, because phases 2 to 4 never ran on this doc;
         *   no findings, a reviewer did not finish: `Next:` the same command again, `/clew:review-design <level> <feature>` (same session), because a doc with a lens that did not run is not approved.

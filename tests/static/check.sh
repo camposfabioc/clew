@@ -12,7 +12,7 @@ for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
   python3 -m json.tool "$f" >/dev/null 2>&1 || bad "$f is not valid JSON"
 done
 
-# Every reviewer exists, are listed in plugin.json, and carry the isolation fields.
+# Every reviewer exists, is listed in plugin.json and carries the isolation fields.
 expected="quick-reviewer zoom-out inventive-catalyst comprehension design-critic structural style implementation-readiness codebase-details code-standards code-spec"
 for name in $expected; do
   f="agents/$name.md"
@@ -47,6 +47,11 @@ grep -q 'standards/zoom-out.md' agents/zoom-out.md 2>/dev/null || bad "agents/zo
 for n in implementation-readiness codebase-details; do
   grep -q 'standards/implementation-readiness.md' "agents/$n.md" 2>/dev/null || bad "agents/$n.md does not name standards/implementation-readiness.md"
 done
+
+# The banned-word list in agents/style.md is the one in references/tone.md (the reviewer does not receive tone.md).
+tone_words=$(grep -F 'Do not use:' references/tone.md | grep -o '"[^"]*"' | sort)
+style_words=$(grep -F 'The list is:' agents/style.md | grep -o '"[^"]*"' | sort)
+{ [ -n "$tone_words" ] && [ "$tone_words" = "$style_words" ]; } || bad "the banned-word list in agents/style.md differs from references/tone.md"
 
 # The flow skills cannot be invoked by the model; tdd can.
 for skill in skills/*/SKILL.md; do

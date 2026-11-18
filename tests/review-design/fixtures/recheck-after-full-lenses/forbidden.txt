@@ -1,0 +1,5 @@
+clew:comprehension
+clew:inventive-catalyst
+clew:style
+clew:implementation-readiness
+clew:codebase-details

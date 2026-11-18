@@ -109,7 +109,6 @@ After all the phases that ran (phase 4, or phase 1 in a run that stopped there),
 *   Two findings are duplicates only when they cite the same section in `Where:` and describe the same defect. If you are not sure, they are not duplicates: leave both.
 *   The merged block **is** the block of the finding with the highest severity, unchanged: its claim, `Severity:`, `Where:`, `Evidence:` and `Suggested change:` are the reviewer's own words. On equal severity it is the block of the reviewer that comes first in phase order and, within a phase, in the order that step 3 of `review-design` lists its reviewers. The other blocks of the group are not shown.
 *   `Lens:` of the merged block lists every reviewer in the group, in that same order, separated by `, `. No lens that raised the defect is lost, because `recheck` reads the line to choose its reviewers.
-*   Number the blocks as above, most severe first; the order at equal severity is the one given there.
 
 ## A `full` review that stops after phase 1
 
