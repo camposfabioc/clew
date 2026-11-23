@@ -1,7 +1,7 @@
 # clew
 
 *   **Author:** camposfabioc
-*   **Status:** draft
+*   **Status:** reviewed
 *   **Date:** 2026-11-14
 
 --------------------------------------------------------------------------------
@@ -319,12 +319,14 @@ The design doc carries one state line near the top: `Status: draft | reviewed | 
         /clew:review-design recheck ──► the recheck lenses read the doc
                     │                   and the diff of resolve's edits
                     ├── no findings ─────────────────────► Status: approved
+                    │     (stays reviewed after a stopped full review:
+                    │      the next command is /clew:review-design full)
                     └── findings ──► report ──► /clew:resolve (loop)
 ```
 
 *   **`quick`**: one reviewer, one pass.
 *   **`full`**: EGM's review, run in one pass with no `resolve` between phases. EGM corrects the doc between phases and re-runs its zoom-out after the corrections; clew moves that re-run to `recheck`, after `resolve`, so the doc is reviewed once whole, corrected once, and the corrections are reviewed. The full review runs four phases in order (zoom-out, comprehension, critic, implementation readiness). Reviewers within a phase run in parallel. Phase 1 runs alone. If it reports a high-severity finding about scope or premise, the later phases do not run, and the report goes to `resolve`; the user runs `full` again afterwards. Otherwise phases 2 to 4 run one after another, the phases do not exchange findings, and the main session merges duplicates once after all phases, without dropping, rewording or re-rating any finding, and records every lens that raised a merged finding. All findings go into one report.
-*   **`recheck`**: after a `quick` review it runs `quick-reviewer`. After a `full` review it always runs `zoom-out` (EGM re-runs its zoom-out after corrections) and also the lenses whose findings `resolve` accepted. The reviewers read the current design doc and a diff of the edits `resolve` made. Every recheck finding must cite a changed hunk of the diff; a problem outside the diff is listed under `## Pre-existing (not counted)` in the report. `resolve` saves a copy of the design doc before its first edit (`.scratch/<feature>/reviews/<report-name>.before.md`); `review-design recheck` computes the diff between the most recent copy (the one with the highest file name) and the current doc and passes it as a file. The diff is an addition to ADR-0002's closed input list, recorded by the amendment to ADR-0002 in the Detailed Implementation Plan; it describes the design doc itself, not the conversation.
+*   **`recheck`**: after a `quick` review it runs `quick-reviewer`. After a `full` review it always runs `zoom-out` (EGM re-runs its zoom-out after corrections) and also the lenses whose findings `resolve` accepted. The reviewers read the current design doc and a diff of the edits `resolve` made. Every recheck finding must cite a changed hunk of the diff; a problem outside the diff is listed under `## Pre-existing (not counted)` in the report. `resolve` saves a copy of the design doc before its first edit (`.scratch/<feature>/reviews/<report-name>.before.md`); `review-design recheck` computes the diff between the most recent copy (the one with the highest file name) and the current doc and passes it as a file. The diff is an addition to ADR-0002's closed input list, recorded by the amendment to ADR-0002 in the Detailed Implementation Plan; it describes the design doc itself, not the conversation. After a `full` review that stopped in phase 1, a `recheck` never sets `approved`, whatever it finds: its report copies the line that records that phases 2 to 4 did not run, and the next command is `full`.
 
 **Editing an approved doc.** Any skill that edits `docs/designs/<feature>.md` after `approved` sets `Status: reviewed`. Recording a rejected finding in Alternatives Considered is not an edit for this rule (decision 5). `next` then recommends `/clew:review-design recheck` if a `.before.md` copy exists, and `quick` otherwise. A `code-spec` finding that shows the design itself is wrong is accepted in `resolve` as a design change: `resolve` edits the doc, resets `Status`, and the footer recommends `recheck`. Tickets already built stay as they are.
 
@@ -391,6 +393,7 @@ Setting a ticket `done` means changing its `Status:` line.
 | any report fails the count check | malformed report | none: name the file and finding to fix by hand |
 | design doc `draft`, no report | ready for review | `/clew:review-design quick` (alternative: `full`) |
 | latest design report has `open` findings | resolving | `/clew:resolve` |
+| design doc `reviewed`, the latest design report has no `open` and no `accepted` finding and records that phases 2 to 4 did not run | design not fully reviewed | `/clew:review-design full` (new session) |
 | design doc `reviewed`, and either all findings closed with at least one accepted, or tickets exist | design changed after review | `/clew:review-design recheck` if a `.before.md` copy exists, otherwise `quick` |
 | design doc `approved`, no tickets | ready to split | `/clew:tickets` |
 | a code report has `open` findings | resolving code | `/clew:resolve <NN>` |
@@ -713,8 +716,8 @@ The text of every skill, agent and reference is rewritten, not copied. These are
         *   Every recheck finding must cite a changed hunk. A problem outside the diff goes under `## Pre-existing (not counted)`. A recheck whose findings are all pre-existing counts as having no findings.
     7.  Every reviewer task is built from the template in `references/fresh-eyes.md`: absolute paths to the reviewer contract, the inputs from the table in "Fresh-eyes reviewers" (including the code root where the table lists it), and the standard: `references/standards/zoom-out.md` for every `zoom-out` run (including in a recheck), `references/standards/implementation-readiness.md` for `implementation-readiness` and `codebase-details`, none for the others.
     8.  Write `.scratch/<feature>/reviews/<timestamp>-<level>.md` in the format of `references/state.md`, all findings `open`, mapping severities and recording incomplete reviewers as described in `references/fresh-eyes.md`.
-    9.  Set the doc's `Status:`. With no findings and every started reviewer completed (`quick`, `full` or `recheck`): write the report with "No findings" and set `approved`. With findings, or if any reviewer did not run: `reviewed`; a review with a lens that did not run never sets `approved`. A report from a stopped `full` run also stays `reviewed`.
-    10. Log entry; footer: `/clew:resolve` if there are findings; `/clew:tickets` if the doc is now `approved`; if a lens did not run, the command to rerun it.
+    9.  Set the doc's `Status:`. With no findings and every started reviewer completed (`quick`, `full` or `recheck`): write the report with "No findings" and set `approved`. With findings, or if any reviewer did not run: `reviewed`; a review with a lens that did not run never sets `approved`. A report from a stopped `full` run also stays `reviewed`, and so does a `recheck` whose source report is a stopped `full` run, whatever it finds.
+    10. Log entry; the reply names the reviewers that ran (their `clew:` names), so that a rule test can check which ones started; footer: `/clew:resolve` if there are findings; `/clew:tickets` if the doc is now `approved`; if a lens did not run, the command to rerun it; after a `recheck` of a stopped `full` run with no findings, `/clew:review-design full`.
 
 #### 7. `skills/resolve/SKILL.md` (Create; stage 3 builds design findings, stage 6 adds code findings)
 
@@ -805,7 +808,7 @@ The text of every skill, agent and reference is rewritten, not copied. These are
 | `comprehension.md` | What a reader new to the project cannot follow; undefined terms | EGM `comprehension` |
 | `design-critic.md` | Architecture weaknesses, failure modes, coupling | EGM `design_critic` |
 | `structural.md` | Missing, misplaced or contradictory sections | EGM `structural` |
-| `style.md` | Unclear or padded writing; the banned words in `references/tone.md` | EGM `style` |
+| `style.md` | Unclear or padded writing; the banned words (its own copy of the list in `references/tone.md`, which `style` does not receive) | EGM `style` |
 | `implementation-readiness.md` | Decisions left to the implementer; uses `standards/implementation-readiness.md` | EGM `implementation_readiness` |
 | `codebase-details.md` | Claims about files, functions and behavior that the code contradicts; existing code the design should reuse; uses `standards/implementation-readiness.md` | EGM `codebase_details` |
 | `code-standards.md` | Diff against `AGENTS.md`, the glossary's terms and the ADRs | Pocock `code-review` Standards axis |
@@ -887,7 +890,7 @@ The text of every skill, agent and reference is rewritten, not copied. These are
 *   **Proposed Changes**:
     *   Critique before agreeing.
     *   Name the weakest point of an idea and the strongest counter-argument.
-    *   No praise words, and none of these promotional words: "seamless", "robust", "powerful", "blazingly fast", "seamlessly", "effortlessly", "literally", "drastically", "obviously". The `style` reviewer reads this list.
+    *   No praise words, and none of these promotional words: "seamless", "robust", "powerful", "blazingly fast", "seamlessly", "effortlessly", "literally", "drastically", "obviously". The `style` reviewer does not receive this file (ADR-0002): `agents/style.md` carries a copy of the list, and `tests/static/check.sh` fails when the two differ.
     *   No apologies when corrected; restate the corrected logic.
     *   Recommended answers are allowed and expected.
     *   Plain words: define every term on first use.
