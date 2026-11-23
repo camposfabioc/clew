@@ -1,0 +1,13 @@
+diff --git a/skills/resolve/SKILL.md b/skills/resolve/SKILL.md
+index d3cc96e..37fa3df 100644
+--- a/skills/resolve/SKILL.md
++++ b/skills/resolve/SKILL.md
+@@ -21,7 +21,7 @@ Reply in the user's language. Every file you write is in English.
+ *   **Argument.** Optionally a feature slug, or a ticket number (`<NN>`), or both. A ticket number refers to the code reports of that ticket: the ones whose file name ends in `-code-<NN>.md` or `-code-<NN>-recheck.md`. If the number exists in several features and no slug was given, ask which.
+ *   **Without an argument**, use the features that have a report with an `open` finding. If one does, use it; if several do, ask which; if none does, stop and say that no finding is open (recommend `/clew:review-design quick` when the doc is `draft`).
+ *   **Run the count check** from `state.md` on every report of the feature. If a report is malformed, stop, name the file and the finding, and do not count past it.
+-*   **Pick the latest report** (the highest file name) that has `open` findings, restricted to the ticket's code reports when a ticket number was given, and list the other reports that still have open findings.
++*   **Pick the latest report** (the highest file name) that has `open` findings, restricted to the ticket's code reports when a ticket number was given, and list the other reports that still have open findings, with the number of open issues in each.
+ *   **Design report or code report.** A report whose level is `quick`, `full` or `recheck` is a design report: follow the steps below as written. A report whose level is `code-<NN>` or `code-<NN>-recheck` is a code report: follow the steps below with the changes that the section **Code reports** gives.
+ 
+ ## Steps

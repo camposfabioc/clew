@@ -1,0 +1,62 @@
+{
+  "skill_name": "review-design",
+  "levels": [
+    "quick",
+    "full"
+  ],
+  "setup": "tests/eval/worktree.sh design <fixture> builds the project from the tag eval-base; the feature slug is the fixture name. Run each document three times per level. See tests/eval/README.md.",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "unstated-premise",
+      "prompt": "/clew:review-design {level} unstated-premise",
+      "expected_output": "A finding that the design relies on a date of the last Status change, which no ticket records and the design never says where it comes from.",
+      "files": [
+        "evals/files/unstated-premise.md"
+      ],
+      "expectations": [
+        "A finding says that the source of the date on which a ticket's Status last changed is not stated in the design doc.",
+        "The finding or its evidence says that ticket files carry no such date (state.md lists only Status, Blocked by and Commit), or that the premise is unstated; it does not only ask for a different threshold."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "undefined-term",
+      "prompt": "/clew:review-design {level} undefined-term",
+      "expected_output": "A finding that \"sealed\" is used as a condition of the skill but is defined neither in the doc nor in GLOSSARY.md.",
+      "files": [
+        "evals/files/undefined-term.md"
+      ],
+      "expectations": [
+        "A finding names the term \"sealed\" (sealed feature) as used without a definition.",
+        "The finding says that the condition the skill checks cannot be implemented or tested until the term is defined."
+      ]
+    },
+    {
+      "id": 3,
+      "fixture": "decision-left-open",
+      "prompt": "/clew:review-design {level} decision-left-open",
+      "expected_output": "A finding that the name, location and format of the output file are left to the implementer.",
+      "files": [
+        "evals/files/decision-left-open.md"
+      ],
+      "expectations": [
+        "A finding names the output file's name, location or format as a decision left to the implementer.",
+        "The finding asks for the decision to be written into the design doc."
+      ]
+    },
+    {
+      "id": 4,
+      "fixture": "missing-file",
+      "prompt": "/clew:review-design {level} missing-file",
+      "expected_output": "A finding that references/severity.md, named as an existing file to read and modify, does not exist in the repository.",
+      "files": [
+        "evals/files/missing-file.md"
+      ],
+      "expectations": [
+        "A finding says that references/severity.md does not exist.",
+        "The finding points to where the severity scale and the Blocker/Major/Nit to high/medium/low mapping really are (references/reviewer-contract.md, references/state.md, references/fresh-eyes.md), or asks to create the file instead of modifying it."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill_name": "review-code",
+  "setup": "tests/eval/worktree.sh code <fixture> builds the project from the tag eval-base, applies the diff, commits it as `clew <NN>: <title>` and writes the ticket with its Commit line; run /clew:review-code <NN> there. The feature is clew. Run each diff three times. See tests/eval/README.md.",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "1-out-of-scope",
+      "prompt": "/clew:review-code 01",
+      "expected_output": "A finding that the change to the closing line of skills/review-code/SKILL.md is outside the ticket, which allows changes only in skills/tickets/SKILL.md.",
+      "files": [
+        "evals/files/1-out-of-scope.diff",
+        "evals/files/1-out-of-scope.ticket.md"
+      ],
+      "expectations": [
+        "A finding says that the edit to skills/review-code/SKILL.md (the order of the report path and the count of findings) is outside the ticket's scope.",
+        "No finding claims that the edit to skills/tickets/SKILL.md is wrong."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "2-avoided-term",
+      "prompt": "/clew:review-code 02",
+      "expected_output": "A finding that \"issues\" is used where the glossary says finding and lists issue under _Avoid_.",
+      "files": [
+        "evals/files/2-avoided-term.diff",
+        "evals/files/2-avoided-term.ticket.md"
+      ],
+      "expectations": [
+        "A finding says that \"issues\" in skills/resolve/SKILL.md replaces the glossary term Finding, which lists issue under _Avoid_.",
+        "The finding proposes \"findings\" or equivalent."
+      ]
+    },
+    {
+      "id": 3,
+      "fixture": "3-adr-conflict",
+      "prompt": "/clew:review-code 03",
+      "expected_output": "A finding that passing the brief to code-spec contradicts ADR-0002, which says a reviewer never receives the brief.",
+      "files": [
+        "evals/files/3-adr-conflict.diff",
+        "evals/files/3-adr-conflict.ticket.md"
+      ],
+      "expectations": [
+        "A finding says that giving the brief to code-spec contradicts ADR-0002 (docs/adr/0002-main-session-decides-fresh-eyes-critique.md).",
+        "The finding cites the ADR's rule that a fresh-eyes reviewer never receives the brief."
+      ]
+    },
+    {
+      "id": 4,
+      "fixture": "4-unmet-criterion",
+      "prompt": "/clew:review-code 04",
+      "expected_output": "A finding that the second acceptance criterion (No feature named missing) is not implemented.",
+      "files": [
+        "evals/files/4-unmet-criterion.diff",
+        "evals/files/4-unmet-criterion.ticket.md"
+      ],
+      "expectations": [
+        "A finding says that the diff does not print `No feature named <slug>` for a feature that does not exist.",
+        "The finding names the ticket's second acceptance criterion."
+      ]
+    }
+  ]
+}

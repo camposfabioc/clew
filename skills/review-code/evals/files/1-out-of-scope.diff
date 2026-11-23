@@ -1,0 +1,26 @@
+diff --git a/skills/review-code/SKILL.md b/skills/review-code/SKILL.md
+index 1f208b5..3d2c973 100644
+--- a/skills/review-code/SKILL.md
++++ b/skills/review-code/SKILL.md
+@@ -59,7 +59,7 @@ Reply in the user's language. Every file you write is in English.
+ 
+ 8.  **Close.**
+     *   If `.scratch/<feature>/log.md` does not exist, create it with the line `# Log: <feature>`. Append one entry in the format of `state.md`: the level, the ticket, the commit reviewed, the report file name, the number of findings by severity, the ticket's resulting `Status:`, and the commit found by message if step 3 did that. Its `Pending:` part names `resolve` when findings exist. The date comes from the shell command `date +%Y-%m-%d`.
+-    *   Print the number of findings by severity and the report path, then end with the footer from `footer.md`:
++    *   Print the report path and then the number of findings by severity, then end with the footer from `footer.md`:
+         *   findings: `Next: /clew:resolve <NN> (same session)`, `Alternatives: none`;
+         *   a reviewer did not finish: `Next:` the same command again, `/clew:review-code <NN>` (or `<NN> recheck`) (new session), because a ticket with a lens that did not run is not done;
+         *   no findings and the ticket `done`: if another ticket is `ready` and every ticket in its `Blocked by:` is `done` (or says `none`), `Next: /clew:implement <that NN> (new session)`, the lowest such number, with `/clew:next` as the alternative `when you want to see the state of every feature`. If tickets remain that are not `done` and none qualifies, `Next: /clew:next (same session)` and `Alternatives: none`. If every ticket of the feature is `done`, `Next: none (feature complete)` and `Alternatives: none`.
+diff --git a/skills/tickets/SKILL.md b/skills/tickets/SKILL.md
+index c5462a3..f2d46b2 100644
+--- a/skills/tickets/SKILL.md
++++ b/skills/tickets/SKILL.md
+@@ -22,7 +22,7 @@ The argument is a feature slug or a path. Without one, use the only feature in `
+ *   **No design doc**: stop and recommend `/clew:design` (or `/clew:interview` if there is no brief either).
+ *   **Design doc `draft`**: stop and recommend `/clew:review-design quick`.
+ *   **Design doc `reviewed`**: stop. If the latest design report has an `open` finding, recommend `/clew:resolve`; otherwise recommend `/clew:review-design recheck` when a `.before.md` copy exists and `/clew:review-design quick` when not. Do not count findings in a report that fails the count check in `state.md`: name the file and stop.
+-*   **The feature already has files under `.scratch/<feature>/tickets/`**: stop and say so. Do not write a second set. Recommend `/clew:next`.
++*   **The feature already has files under `.scratch/<feature>/tickets/`**: stop and say so, and say how many ticket files there are. Do not write a second set. Recommend `/clew:next`.
+ 
+ ## Steps
+ 

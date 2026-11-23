@@ -12,6 +12,16 @@ for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
   python3 -m json.tool "$f" >/dev/null 2>&1 || bad "$f is not valid JSON"
 done
 
+# The evaluation files (design doc items 23 and 24) are valid JSON and name fixtures that exist.
+for f in skills/*/evals/evals.json; do
+  [ -f "$f" ] || continue
+  python3 -m json.tool "$f" >/dev/null 2>&1 || { bad "$f is not valid JSON"; continue; }
+  dir=$(dirname "$(dirname "$f")")
+  for p in $(python3 -c 'import json,sys;[print(x) for e in json.load(open(sys.argv[1]))["evals"] for x in e.get("files",[])]' "$f"); do
+    [ -f "$dir/$p" ] || bad "$f names $p, which does not exist"
+  done
+done
+
 # Every reviewer exists, is listed in plugin.json and carries the isolation fields.
 expected="quick-reviewer zoom-out inventive-catalyst comprehension design-critic structural style implementation-readiness codebase-details code-standards code-spec"
 for name in $expected; do

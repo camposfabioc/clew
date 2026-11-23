@@ -1,0 +1,13 @@
+diff --git a/skills/review-code/SKILL.md b/skills/review-code/SKILL.md
+index 1f208b5..b42aeb5 100644
+--- a/skills/review-code/SKILL.md
++++ b/skills/review-code/SKILL.md
+@@ -49,7 +49,7 @@ Reply in the user's language. Every file you write is in English.
+     *   Write the patch: `git diff <fix>^ <fix> > .scratch/<feature>/inputs/code-<NN>-recheck.patch`, with the same error and empty-patch rules as step 3.
+     *   The reviewers are the same two, level `code-<NN>-recheck`.
+ 
+-5.  **Start both reviewers in parallel**, in one step, each with the task template of `fresh-eyes.md` and the inputs in its table row: for a review, the ticket, the patch of the commit and the code root (`code-standards`), plus the design doc (`code-spec`); for a recheck, the same with the patch of the fix commit. Name `AGENTS.md`, `GLOSSARY.md` and `docs/adr/` for both, as the closed input list says. Wait for both.
++5.  **Start both reviewers in parallel**, in one step, each with the task template of `fresh-eyes.md` and the inputs in its table row: for a review, the ticket, the patch of the commit and the code root (`code-standards`), plus the design doc and the brief, `.scratch/<feature>/brief.md` (`code-spec`); for a recheck, the same with the patch of the fix commit. Name `AGENTS.md`, `GLOSSARY.md` and `docs/adr/` for both, as the closed input list says. Wait for both.
+ 
+ 6.  **Write the report.** Turn the two answers into `.scratch/<feature>/reviews/<timestamp>-<level>.md` as `fresh-eyes.md` describes: the title line `# Review: .scratch/<feature>/tickets/<NN>-<slug>.md (<level>, <timestamp>)`, then numbered blocks with every `Status:` set to `open`, or `No findings.`, then any `## Pre-existing (not counted)` and `## Not run (not counted)` sections. Do not write `Fix commit:` in the report; `resolve` does. Tell the user about a reviewer that did not finish.
+ 

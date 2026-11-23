@@ -1,0 +1,19 @@
+diff --git a/skills/next/SKILL.md b/skills/next/SKILL.md
+index 5019dbb..86e9bcf 100644
+--- a/skills/next/SKILL.md
++++ b/skills/next/SKILL.md
+@@ -18,11 +18,12 @@ Reply in the user's language, but print stage names and commands exactly as writ
+ 
+ *   No argument: the state report (steps 1 to 4).
+ *   `help`: the flow map (the last section).
+-*   Anything else: print `Usage: /clew:next or /clew:next help` and stop.
++*   A feature slug: the state report, steps 1 to 4, for that feature only.
++*   Anything else: print `Usage: /clew:next [feature] or /clew:next help` and stop.
+ 
+ ## Steps
+ 
+-1.  **Find the features.** Each folder directly under `.scratch/` that has a `brief.md` or a `log.md` is a feature; its slug is the folder name. Take them in alphabetical order. If there is none (no `.scratch/`, or no such folder), print the single line
++1.  **Find the features.** Each folder directly under `.scratch/` that has a `brief.md` or a `log.md` is a feature; its slug is the folder name. Take them in alphabetical order; with a feature slug as the argument, take only that feature. If there is none (no `.scratch/`, or no such folder), print the single line
+ 
+     ```text
+     - | no feature folder | /clew:interview | same session
