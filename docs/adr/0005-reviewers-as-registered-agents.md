@@ -1,6 +1,6 @@
 # Reviewers are registered agents, one file each
 
-Each fresh-eyes reviewer is one Claude Code agent file in `agents/`, registered in `plugin.json`, with read-only tools (`Read`, `Grep`, `Glob`) and `omitClaudeMd`. Claude Code enforces both, so a reviewer cannot edit the design doc and does not see the project's `CLAUDE.md`. Claude Code does not load `AGENTS.md` by itself, so the skill that starts a reviewer passes its path in the task.
+Each fresh-eyes reviewer is one Claude Code agent file in `agents/`, registered in `plugin.json`, with read-only tools (`Read`, `Grep`, `Glob`) and `omitClaudeMd`. Claude Code is expected to enforce both (to be confirmed by the pre-release check), so a reviewer cannot edit the design doc and does not see the project's `CLAUDE.md`. Claude Code does not load `AGENTS.md` by itself, so the skill that starts a reviewer passes its path in the task.
 
 ## Considered Options
 

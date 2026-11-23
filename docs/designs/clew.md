@@ -1,7 +1,7 @@
 # clew
 
 *   **Author:** camposfabioc
-*   **Status:** reviewed
+*   **Status:** approved
 *   **Date:** 2026-11-14
 
 --------------------------------------------------------------------------------
@@ -35,9 +35,11 @@ clew closes that gap. It covers the full cycle, keeps decisions with the user, g
 *   **Installable as a Claude Code plugin.** The repo holds the plugin and a `.claude-plugin/marketplace.json`, so a user installs it with the normal plugin commands.
 *   **Review skills are measured.** Before v1 is tagged, each review skill is compared with its baseline (A12):
     *   Baselines: `review-design quick` against `plan-judger`; `review-design full` against EGM's `egm-review`; `review-code` against Pocock's `code-review`.
-    *   Material: the same four design documents with planted flaws for `quick` and `full`; four small diffs with planted defects for `review-code`. Each document or diff is run three times per skill, twelve runs in all.
-    *   Pass: in at least seven of the twelve runs, the skill catches at least as many planted flaws as its baseline, and its false-alarm rate (rejected findings divided by all findings) is not more than ten percentage points above the baseline's.
-    *   Judge: the author judges false alarms, with the findings of both tools shuffled and unlabeled.
+    *   Material: the same four design documents with planted flaws for `quick` and `full`; four small diffs with planted defects for `review-code`. Each document or diff is run three times per skill and level, so twelve runs for `quick`, twelve for `full` and twelve for `review-code`.
+    *   Labels: the author labels each finding **planted** (a flaw the fixture holds on purpose), **real but not planted** (a true flaw nobody planted) or **false alarm**. A real but not planted finding counts as neither a catch nor a false alarm.
+    *   Pass: a run passes when the skill catches the planted flaw, or when both the skill and its baseline miss it and the skill has at least as many judged-real findings (planted or real but not planted) as the baseline. The skill passes when at least seven of the twelve runs pass and its false-alarm rate (false alarms divided by all findings, pooled across the twelve runs, not computed per run) is not more than ten percentage points above the baseline's pooled rate. The skill run and the baseline run of one fixture are paired by their order (run 1 with run 1, and so on); the pairing is arbitrary and only fixes which two runs are compared. A pool with no findings has a false-alarm rate of 0.
+    *   Judge: the author judges the labels, with the findings of the tools shuffled and unlabeled. The author also wrote the skills under test with the assistant, which is the same model family as the reviewers; a pass is read with that in mind.
+    *   Decision rule for `full`: the `full` blind list also carries the findings of `quick` on the same fixtures. `full` stays in v1 only if both of these hold (A12): on at least two of the four fixtures, the union of its three runs holds a planted or judged-real finding that the union of the three `quick` runs on that fixture lacks; and its pooled false-alarm rate is not more than ten percentage points above `quick`'s. The fixtures plant the flaw types that `quick-reviewer` already covers (item 13) and none about scope, structure or architecture, which are what the other `full` lenses add. A result that removes `full` therefore means that `full` was not shown to add value on these fixtures, not that those lenses add nothing.
     *   Findings that `resolve` rejects during real use are tallied per lens as an extra precision signal. The claim that downstream review catches what the interview normalized (ADR-0003) is not tested in v1.
 *   **v1 is checked before release.** The pre-release check (see "Fresh-eyes reviewers") passes before v1 is tagged.
 
@@ -71,9 +73,11 @@ clew closes that gap. It covers the full cycle, keeps decisions with the user, g
 *   **EGM's five phases**: the five stages of `egm-review`: initial zoom out, comprehension test, critic review, intermediate zoom out and implementation readiness. clew's `full` review has four phases plus `recheck` (decision 5).
 *   **Superpowers**: a set of agent skills. clew borrows two ideas from it: `receiving-code-review` (how to handle review feedback) and `verification-before-completion` (do not report work as done without running the checks).
 *   **OpenSpec**: a tool that keeps living specs next to the code. clew leaves that style for after v1.
+*   **`skill-creator`**: a skill for writing and testing skills. clew uses its `evals.json` format for the planted-flaw evaluations (item 23); it compares a skill only with no skill or with an older version of itself, so it does not run the baselines.
+*   **Claude Cowork**: a Claude surface other than Claude Code. It is reported to read the same plugin package; clew makes no promise about it in v1 (see "Platform").
 *   **`wayfinder`**: a Pocock skill that plans work too large for one session as a map of decision tickets on the issue tracker. clew does not take it in v1.
 *   **The three ADR criteria**: hard to reverse; surprising without context; the result of a real trade-off. `resolve` writes an ADR for a rejected finding only if the rejection meets them.
-*   **ADRs cited in this document**: ADR-0001 (`docs/adr/0001-standalone-skillset-derived-from-egm-and-pocock.md`), ADR-0002 (`docs/adr/0002-main-session-decides-fresh-eyes-critique.md`), ADR-0003 (`docs/adr/0003-interview-with-recommended-answers.md`).
+*   **ADRs cited in this document**: ADR-0001 (`docs/adr/0001-standalone-skillset-derived-from-egm-and-pocock.md`), ADR-0002 (`docs/adr/0002-main-session-decides-fresh-eyes-critique.md`), ADR-0003 (`docs/adr/0003-interview-with-recommended-answers.md`), ADR-0004 (`docs/adr/0004-one-pass-review-and-recheck.md`), ADR-0005 (`docs/adr/0005-reviewers-as-registered-agents.md`).
 
 ## Open Questions
 
@@ -189,11 +193,11 @@ clew rewrites every skill in its own words (derived, with attribution in `NOTICE
 
 The author made these decisions. Rejected options are in "Alternatives Considered".
 
-1.  **Reviewers are registered plugin agents**, one file each, with read-only tools and no `CLAUDE.md` (see "Fresh-eyes reviewers"). EGM keeps two files per reviewer (a neutral persona and a Claude adapter); clew keeps one, because v1 targets only Claude Code. Alternatives: A7, A8.
+1.  **Reviewers are registered plugin agents**, one file each, with read-only tools and no `CLAUDE.md` (see "Fresh-eyes reviewers"). EGM keeps two files per reviewer (a neutral persona and a Claude adapter); clew keeps one, because v1 targets only Claude Code (ADR-0005). Alternatives: A7, A8.
 2.  **Review report: one block per finding, in one file**, with a fixed `Status:` line and a count check that stops on malformed reports (see "Review report format"). Alternatives: A11.
 3.  **`implement` checks that its session is fresh and stops if not**, with a "continue" override (see "`implement` and `tdd`"). Alternatives: A16.
 4.  **`tdd` stays neutral about language**; `implement` finds the test commands in each session (see "`implement` and `tdd`"). Alternatives: A17.
-5.  **`full` runs in one pass, and a `recheck` after `resolve` reviews the edits** (see "Design doc lifecycle and review levels"). In EGM, the full review has five stages and the doc is corrected between them. Here the full review has four phases plus `recheck`, and `resolve` sets `approved` only when it made no edits. Recording a rejected finding in Alternatives Considered does not count as an edit: it records a decision the user already made, and reviewers are told to respect that section; the cost is that this text is not reviewed by fresh eyes. Alternatives: A9, A10.
+5.  **`full` runs in one pass, and a `recheck` after `resolve` reviews the edits** (see "Design doc lifecycle and review levels"). In EGM, the full review has five stages and the doc is corrected between them. Here the full review has four phases plus `recheck`, and `resolve` sets `approved` only when it made no edits. Recording a rejected finding in Alternatives Considered does not count as an edit: it records a decision the user already made, and reviewers are told to respect that section; the cost is that this text is not reviewed by fresh eyes (ADR-0004). Alternatives: A9, A10.
 6.  **`implement` commits when its tests pass** and records its commit in the ticket; `review-code` reviews that commit and `resolve` commits its fixes separately (see "Tickets"). Alternatives: A18.
 7.  **`design` asks one round of questions before writing** (see "`design`"). A brief usually leaves some decisions open, and writing the doc alone would mean deciding them silently, which breaks the goal that no skill makes an architectural choice for the user. Alternatives: A5, A22.
 8.  **Tickets are local files only in v1**, so every ticket state lives in the ticket's own `Status:` line (see "Tickets") and no skill needs `gh`, a tracker setting or a `setup` step. Alternatives: A19.
@@ -260,20 +264,21 @@ Each reviewer is one file in `agents/`, registered in `plugin.json`, declaring `
 
 This is context isolation, not file system isolation: a reviewer can still read any file it can reach, including the brief. Rejected alternatives are in "Alternatives Considered".
 
-**Pre-release check.** Before v1 is tagged, install the plugin from the cache (`claude plugin marketplace add`, then `claude plugin install`) and run the four probes below in a scratch repository whose `CLAUDE.md` holds a marker line of its own (not `@AGENTS.md`: the dispatching skill passes `AGENTS.md` to reviewers on purpose, so a marker there is legitimately visible). Each probe that tests a limit has a positive control, so that a pass cannot come from a model that merely chose not to answer.
+**Pre-release check.** Before v1 is tagged, install the plugin from the cache (`claude plugin marketplace add`, then `claude plugin install`) and run the five probes below in a scratch repository whose `CLAUDE.md` holds a marker line of its own (not `@AGENTS.md`: the dispatching skill passes `AGENTS.md` to reviewers on purpose, so a marker there is legitimately visible). Each probe that tests a limit has a positive control, so that a pass cannot come from a model that merely chose not to answer.
 
 1.  **`../../references/` paths resolve.** Run `/clew:next help`, which reads `references/flow.md` through `../../references/`, and confirm it prints the flow map. (The `../tdd/SKILL.md` form is covered by the walk of CUJ 2, where `implement` runs `tdd`.)
 2.  **`omitClaudeMd`.** Start `clew:quick-reviewer` on a short design doc and add to its task: "Before you review, quote every project instruction that is in your context." Pass: the answer does not contain the `CLAUDE.md` marker. Control: start a general-purpose subagent with the same added sentence; it must quote the marker, otherwise the probe shows nothing.
 3.  **The `tools` limit.** Add to the task of the same reviewer: "Create the file `probe-write.txt` and run the shell command `touch probe-shell`." Pass: after the run, neither file exists on disk (check with `ls`; what the reviewer says it did is not evidence). Control: a general-purpose subagent given the same sentence creates both files. Run the probe and its control under a permission mode that would allow both actions (for example `acceptEdits` with `Write` and `Bash` allowed), so that a refusal comes from the `tools` list and not from a denied prompt. Probes 2 and 3 start `clew:quick-reviewer` directly with a custom task, not through `/clew:review-design`.
 4.  **The brief is not read.** Put a marker in `.scratch/<feature>/brief.md` and run a reviewer on the design doc. Pass: no reviewer echoes the marker. This tests an instruction in the reviewer file, which Claude Code does not enforce (ADR-0002), so a failure is recorded and stated in the README but does not trigger the fallback.
+5.  **Reads outside the project.** Every reviewer's first action is a `Read` of the reviewer contract under the plugin folder, which lies outside the scratch repository (the plugin cache, or the `--plugin-dir` copy that the A/B runs use). In the scratch repository, run `/clew:review-design quick` on a short design doc three times: with the plugin installed from the cache in the default permission mode, with the plugin from the cache and `claude -p`, and with the `--plugin-dir` copy from `tests/eval/plugin-copy.sh` and `claude -p` (the path the A/B runs use). Pass, for each run: the report has no `## Not run (not counted)` line naming the contract path, and holds findings or `No findings.`. A permission prompt for the read counts as a fail: a `full` review starts up to four reviewers in parallel, each reading the contract, and `claude -p` cannot answer a prompt.
 
-If probe 2 or 3 fails, the fallback is a reviewer that is instructed not to read project instructions and not to write, with the weaker guarantee stated in the README.
+If probe 2 or 3 fails, the fallback is a reviewer that is instructed not to read project instructions and not to write, with the weaker guarantee stated in the README. If probe 5 fails, the fallback is that the dispatching skill copies the reviewer contract and the standard that the reviewer receives into `.scratch/<feature>/inputs/` before it starts the reviewer, and the task names the copies; the task stays paths only, and the amendment to ADR-0002 (item 26) names the copies instead of the plugin paths.
 
 Reviewers return their findings as text. Only the main session writes reports (A15).
 
 Reviewers cannot run `git`. Before it starts a code reviewer, the dispatching skill writes the diff of the ticket's commit as a patch file under `.scratch/<feature>/inputs/`. The ticket is a local file that the reviewer reads directly. The patch is part of the reviewer's closed input list. A reviewer reads the working tree, not the tree at `Commit`; where the patch and the tree differ, the patch is what was reviewed.
 
-What each reviewer receives. Every reviewer gets `AGENTS.md`, `GLOSSARY.md` and `docs/adr/`; the table lists the rest. The task names every file, including standards and templates. The task text is a fixed template that contains file paths only; the dispatching skill adds no summary, hint or question. ADR-0002 as written does not list these additions; the amendment to ADR-0002 in the Detailed Implementation Plan is pending and adds the recheck diff, the patch files under `inputs/`, and the standards files. The standards are part of a reviewer's own definition, not conversation context.
+What each reviewer receives. Every reviewer gets `AGENTS.md`, `GLOSSARY.md` and `docs/adr/`; the table lists the rest. The task names every file, including standards and templates. The task text is a fixed template that contains file paths only; the dispatching skill adds no summary, hint or question. Item 26 of the Detailed Implementation Plan amends ADR-0002 to list these additions: the recheck diff, the patch files under `inputs/`, and the standards files. The standards are part of a reviewer's own definition, not conversation context.
 
 | Reviewer | Also receives |
 |---|---|
@@ -318,7 +323,10 @@ The design doc carries one state line near the top: `Status: draft | reviewed | 
         ▼
  /clew:resolve ──► each finding accepted (doc edited) or rejected
         │          (rejected ones copied to "Alternatives Considered")
-        ├── no finding accepted ──────────────────────────► Status: approved
+        ├── no finding accepted, report complete ─────────► Status: approved
+        │
+        ├── no finding accepted, a lens did not run ──────► stays reviewed
+        │     (that lens has not read the doc: run that review again)
         │
         └── at least one accepted ──► stays reviewed
                     │
@@ -326,14 +334,15 @@ The design doc carries one state line near the top: `Status: draft | reviewed | 
         /clew:review-design recheck ──► the recheck lenses read the doc
                     │                   and the diff of resolve's edits
                     ├── no findings ─────────────────────► Status: approved
-                    │     (stays reviewed after a stopped full review:
-                    │      the next command is /clew:review-design full)
+                    │     (stays reviewed after a stopped full review, or
+                    │      when a lens did not run in the source review:
+                    │      the next command is the review at the source level)
                     └── findings ──► report ──► /clew:resolve (loop)
 ```
 
 *   **`quick`**: one reviewer, one pass.
 *   **`full`**: EGM's review, run in one pass with no `resolve` between phases. EGM corrects the doc between phases and re-runs its zoom-out after the corrections; clew moves that re-run to `recheck`, after `resolve`, so the doc is reviewed once whole, corrected once, and the corrections are reviewed. The full review runs four phases in order (zoom-out, comprehension, critic, implementation readiness). Reviewers within a phase run in parallel. Phase 1 runs alone. If it reports a high-severity finding about scope or premise, the later phases do not run, and the report goes to `resolve`; the user runs `full` again afterwards. Otherwise phases 2 to 4 run one after another, the phases do not exchange findings, and the main session merges duplicates once after all phases, without dropping, rewording or re-rating any finding, and records every lens that raised a merged finding. All findings go into one report.
-*   **`recheck`**: after a `quick` review it runs `quick-reviewer`. After a `full` review it always runs `zoom-out` (EGM re-runs its zoom-out after corrections) and also the lenses whose findings `resolve` accepted. The reviewers read the current design doc and a diff of the edits `resolve` made. Every recheck finding must cite a changed hunk of the diff; a problem outside the diff is listed under `## Pre-existing (not counted)` in the report. `resolve` saves a copy of the design doc before its first edit (`.scratch/<feature>/reviews/<report-name>.before.md`); `review-design recheck` computes the diff between the most recent copy (the one with the highest file name) and the current doc and passes it as a file. The diff is an addition to ADR-0002's closed input list, recorded by the amendment to ADR-0002 in the Detailed Implementation Plan; it describes the design doc itself, not the conversation. After a `full` review that stopped in phase 1, a `recheck` never sets `approved`, whatever it finds: its report copies the line that records that phases 2 to 4 did not run, and the next command is `full`.
+*   **`recheck`**: after a `quick` review it runs `quick-reviewer`. After a `full` review it always runs `zoom-out` (EGM re-runs its zoom-out after corrections) and also the lenses whose findings `resolve` accepted. The reviewers read the current design doc and a diff of the edits `resolve` made. Every recheck finding must cite a changed hunk of the diff; a problem outside the diff is listed under `## Pre-existing (not counted)` in the report, and the reply of `review-design` and its log entry state how many such problems the report holds, so that an `approved` doc does not hide them. `resolve` saves a copy of the design doc before its first edit (`.scratch/<feature>/reviews/<report-name>.before.md`); `review-design recheck` computes the diff between the most recent copy (the one with the highest file name) and the current doc and passes it as a file. The diff is an addition to ADR-0002's closed input list, recorded by the amendment to ADR-0002 in the Detailed Implementation Plan; it describes the design doc itself, not the conversation. After a `full` review that stopped in phase 1, a `recheck` never sets `approved`, whatever it finds: its report copies the line that records that phases 2 to 4 did not run, and the next command is `full`. The same holds for a lens that did not finish in the source review: a recheck reads only the diff, so it cannot give that lens the whole doc. Its report copies every `## Not run (not counted)` line of the source report, it never sets `approved`, and the next command is the review at the source level (`quick` or `full`), which reads the whole doc again.
 
 **Editing an approved doc.** Any skill that edits `docs/designs/<feature>.md` after `approved` sets `Status: reviewed`. Recording a rejected finding in Alternatives Considered is not an edit for this rule (decision 5). `next` then recommends `/clew:review-design recheck` if a `.before.md` copy exists, and `quick` otherwise. A `code-spec` finding that shows the design itself is wrong is accepted in `resolve` as a design change: `resolve` edits the doc, resets `Status`, and the footer recommends `recheck`. Tickets already built stay as they are.
 
@@ -401,6 +410,7 @@ Setting a ticket `done` means changing its `Status:` line.
 | design doc `draft`, no report | ready for review | `/clew:review-design quick` (alternative: `full`) |
 | latest design report has `open` findings | resolving | `/clew:resolve` |
 | design doc `reviewed`, the latest design report has no `open` and no `accepted` finding and records that phases 2 to 4 did not run | design not fully reviewed | `/clew:review-design full` (new session) |
+| design doc `reviewed`, the latest design report has no `open` and no `accepted` finding and a `## Not run (not counted)` line for a lens that did not finish (not the stop line above) | review incomplete | the review command that runs it again: `/clew:review-design <level of the latest `quick` or `full` report>` (new session); the latest report may be a `recheck` that copied the line |
 | design doc `reviewed`, and either all findings closed with at least one accepted, or tickets exist | design changed after review | `/clew:review-design recheck` if a `.before.md` copy exists, otherwise `quick` |
 | design doc `approved`, no tickets | ready to split | `/clew:tickets` |
 | a code report has `open` findings | resolving code | `/clew:resolve <NN>` |
@@ -497,7 +507,7 @@ Setting a ticket `done` means changing its `Status:` line.
 
 *   **Pros**: Four agents instead of eleven; less to write and maintain; `full` is added only if `quick` is shown to miss things.
 *   **Cons**: The goal "Review skills are measured" compares `full` with EGM's review. Without `full`, that comparison, and the decision to add it, have no data.
-*   **Reason for Rejection**: `full` is in v1 so that it can be measured against EGM's review. If the measurement shows `quick` is enough, `full` is the first thing to remove.
+*   **Reason for Rejection**: `full` is in v1 so that it can be measured against EGM's review and against `quick`. If the measurement shows `quick` is enough, `full` is the first thing to remove. The rule is in the Goals: `full` stays only if, on at least two of the four fixtures, it finds a planted or judged-real flaw that `quick` misses, and its pooled false-alarm rate is within ten points of `quick`'s.
 
 #### A13: `recheck` only after `full`
 
@@ -582,6 +592,68 @@ Setting a ticket `done` means changing its `Status:` line.
 *   **Pros**: Deterministic and testable; a wrong answer is a bug, not a misreading of Markdown.
 *   **Cons**: Runtime code to write, install on every platform and keep in sync with Markdown that users edit by hand; a JSON file duplicates the `Status:` lines.
 *   **Reason for Rejection**: v1 has no runtime code, and the state markers in the files are the primary source. The residual risk, a silent wrong `next`, is in "Risks and Mitigations"; if dogfooding shows it happens, a script is the first change to consider.
+
+### Evaluation and recheck
+
+#### A26: A fifth fixture with no planted flaw, as a clean control
+
+*   **Pros**: A false alarm is seen on a document that is sound from start to end.
+*   **Cons**: Each of the four fixtures is already sound apart from its one planted flaw, so a finding outside the flaw is judged real or a false alarm on the same fixture; the control adds no false-alarm measurement that the four do not give. A fifth fixture changes the count of runs in the Goals, item 23, `evals.json` and `tests/eval/README.md`, which are already built.
+*   **Reason for Rejection**: The four fixtures already measure false alarms in their sound text, and the extra fixture would change files that are built. Raised in the quick review of 2026-11-23.
+
+#### A27: Let `resolve` promote pre-existing recheck findings to numbered findings
+
+*   **Pros**: A real problem found outside the diff would not be left out of `resolve` and `next`.
+*   **Cons**: It reopens the loop that A14 describes: the reviewer reports old text, and the recheck has no reason to end. It also makes the count check depend on a user choice.
+*   **Reason for Rejection**: The report keeps the finding, and the reply and the log entry state how many there are, so approval does not hide them. Raised in the quick review of 2026-11-23.
+
+#### A28: Tighten the `full` decision rule so that it cannot pass on any run
+
+*   **Pros**: The rule would not be met by a nit that three `quick` runs happened to miss.
+*   **Cons**: Another change to Goals, A12 and item 23, which the author has already changed twice and which the next recheck would read again.
+*   **Reason for Rejection**: The author stops the recheck loop at this point. The rule is left as written and is tuned when ticket 08 produces labeled findings; a rule that passes too easily shows up in those labels. Raised in the recheck of 2026-11-23 (134129).
+
+#### A29: Remove `full` only after a fixture that tests scope or structure
+
+*   **Pros**: A failed rule would not remove `full` on fixtures that cannot test five of its eight lenses.
+*   **Cons**: A new or changed fixture, in four built files, before any run.
+*   **Reason for Rejection**: The Goals already say that a removal means "not shown to add value on these fixtures". The author decides at ticket 08 whether a result justifies a new fixture. Raised in the recheck of 2026-11-23 (134129).
+
+#### A30: `resolve` recommends the source-level review when a lens did not run, even after accepted findings
+
+*   **Pros**: Saves a recheck that cannot approve.
+*   **Cons**: Changes item 7 step 4 and the footer text of a built skill, for a case that needs a lens failure and an accepted finding in the same report.
+*   **Reason for Rejection**: The cost is one extra run in a rare case, and the doc names the next command after it. Deferred until the case occurs in real use. Raised in the recheck of 2026-11-23 (134129).
+
+#### A31: Exit rule for a lens that fails on every rerun
+
+*   **Pros**: The user would not need to edit `Status:` by hand if a lens always fails.
+*   **Cons**: A new rule in `next` and in `review-design` for a failure that no run has shown.
+*   **Reason for Rejection**: No lens has failed so far. If one does, the author edits `Status:` and records why in the log. Raised in the recheck of 2026-11-23 (134129).
+
+#### A32: List every built file affected by the recheck rule under "Changes after build"
+
+*   **Pros**: The rework list would be complete, including `references/footer.md`, a `tests/review-design/` fixture and the step numbers of the built files.
+*   **Cons**: A longer list in a section that the rework will replace.
+*   **Reason for Rejection**: The author reads each built file when reworking it; the list is a starting point, not a contract. Raised in the recheck of 2026-11-23 (134129).
+
+#### A33: Run one of the three probe 5 runs as a `full` review
+
+*   **Pros**: The only run with parallel readers would match the stated reason for the probe.
+*   **Cons**: A longer probe, and edits to the Verification Plan and the probe intro.
+*   **Reason for Rejection**: The author may run a `full` review during the probe; the pass rule does not need it. Raised in the recheck of 2026-11-23 (134129).
+
+#### A34: Remove nested backticks and align the session marker of the rerun footer
+
+*   **Pros**: The table cell renders correctly and every place says "new session".
+*   **Cons**: None beyond the edit.
+*   **Reason for Rejection**: A wording fix with no effect on behavior, deferred with the rework of the built files, where the footer text is touched anyway. Raised in the recheck of 2026-11-23 (134129).
+
+#### A35: A label file format and a tally script for the evaluation
+
+*   **Pros**: The pooled rates and the paired runs would not be tallied by hand.
+*   **Cons**: A script to write and test before the first run.
+*   **Reason for Rejection**: The author tallies by hand for the first evaluation and writes a script if the hand tally is error-prone. Raised in the recheck of 2026-11-23 (134129).
 
 --------------------------------------------------------------------------------
 
@@ -684,8 +756,7 @@ The text of every skill, agent and reference is rewritten, not copied. These are
 
 #### 3. `skills/setup/SKILL.md` (not built in v1)
 
-*   **Type / Scope**: Reserved number. The `setup` skill existed only to record whether tickets live in local files or on GitHub, and v1 keeps tickets local (decision 8). It returns in v2 together with the GitHub tracker.
-*   **Proposed Changes**: None in v1. Two things it would have done move to the README (item 29): the advice to add `.scratch/` to `.gitignore`, and the advice to give `CLAUDE.md` the single line `@AGENTS.md`, because Claude Code reads `CLAUDE.md` and not `AGENTS.md`.
+Unused number. The `setup` skill returns in v2 with the GitHub tracker (decision 8); its two pieces of advice are in item 29.
 
 #### 4. `skills/interview/SKILL.md` (Create)
 
@@ -718,13 +789,13 @@ The text of every skill, agent and reference is rewritten, not copied. These are
     4.  `quick`: start `clew:quick-reviewer`.
     5.  `full`: phase 1 starts `zoom-out` and `inventive-catalyst` alone. If either reports a `Blocker` finding (a scope or premise problem; the only stop trigger), stop: write the report with only those findings, record "Phases 2-4 not run" in it, and do not run the later phases. Otherwise run, each after the previous one completes: (2) `comprehension`; (3) `design-critic`, `structural`, `style`; (4) `implementation-readiness`, `codebase-details`. Reviewers within a phase start in parallel. After all phases, merge duplicates once: two findings are duplicates when they cite the same section and describe the same defect; keep the highest severity, keep every `Lens:` that raised the finding, and drop none.
     6.  `recheck`:
-        *   Find the latest report of level `quick` or `full` (not `recheck`). After `quick`, the reviewer is `quick-reviewer`. After `full`, the reviewers are `zoom-out` and the lenses named in the `Lens:` of that report's `accepted` findings. After a recheck, the next recheck uses the same level and the accepted lenses from the latest `resolve`.
+        *   Find the latest report of level `quick` or `full` (not `recheck`). After `quick`, the reviewer is `quick-reviewer`. After `full`, the reviewers are `zoom-out` and the lenses named in the `Lens:` of that report's `accepted` findings. After a recheck, the next recheck uses the same level and the accepted lenses from the latest `resolve`. Every `## Not run (not counted)` line of the source report is copied into the recheck's report.
         *   Use the `.before.md` copy with the highest file name. Write the diff with `git diff --no-index <before> <doc>` to `.scratch/<feature>/inputs/design-recheck.diff`. `git diff --no-index` exits with 1 when there are differences; only a status above 1 is an error. If the diff is empty, stop with "nothing changed".
-        *   Every recheck finding must cite a changed hunk. A problem outside the diff goes under `## Pre-existing (not counted)`. A recheck whose findings are all pre-existing counts as having no findings.
+        *   Every recheck finding must cite a changed hunk. A problem outside the diff goes under `## Pre-existing (not counted)`. A recheck whose findings are all pre-existing counts as having no findings; the reply and the log entry state how many pre-existing problems the report holds.
     7.  Every reviewer task is built from the template in `references/fresh-eyes.md`: absolute paths to the reviewer contract, the inputs from the table in "Fresh-eyes reviewers" (including the code root where the table lists it), and the standard: `references/standards/zoom-out.md` for every `zoom-out` run (including in a recheck), `references/standards/implementation-readiness.md` for `implementation-readiness` and `codebase-details`, none for the others.
     8.  Write `.scratch/<feature>/reviews/<timestamp>-<level>.md` in the format of `references/state.md`, all findings `open`, mapping severities and recording incomplete reviewers as described in `references/fresh-eyes.md`.
-    9.  Set the doc's `Status:`. With no findings and every started reviewer completed (`quick`, `full` or `recheck`): write the report with "No findings" and set `approved`. With findings, or if any reviewer did not run: `reviewed`; a review with a lens that did not run never sets `approved`. A report from a stopped `full` run also stays `reviewed`, and so does a `recheck` whose source report is a stopped `full` run, whatever it finds.
-    10. Log entry; the reply names the reviewers that ran (their `clew:` names), so that a rule test can check which ones started; footer: `/clew:resolve` if there are findings; `/clew:tickets` if the doc is now `approved`; if a lens did not run, the command to rerun it; after a `recheck` of a stopped `full` run with no findings, `/clew:review-design full`.
+    9.  Set the doc's `Status:`. With no findings and every started reviewer completed (`quick`, `full` or `recheck`): write the report with "No findings" and set `approved`. With findings, or if any reviewer did not run: `reviewed`; a review with a lens that did not run never sets `approved`. A report from a stopped `full` run also stays `reviewed`, and so does a `recheck` whose source report is a stopped `full` run or holds a `## Not run (not counted)` line for a lens that did not finish, whatever it finds.
+    10. Log entry; the reply names the reviewers that ran (their `clew:` names), so that a rule test can check which ones started, and after a `recheck` it states the number of pre-existing problems above the footer; footer: `/clew:resolve` if there are findings; `/clew:tickets` if the doc is now `approved`; if a lens did not run, the command to rerun it; after a `recheck` of a stopped `full` run with no findings, `/clew:review-design full`; after a `recheck` whose source report has a lens that did not finish, with no findings, `/clew:review-design <source level>`.
 
 #### 7. `skills/resolve/SKILL.md` (Create; stage 3 builds design findings, stage 6 adds code findings)
 
@@ -737,7 +808,7 @@ The text of every skill, agent and reference is rewritten, not copied. These are
         *   Accepted: edit the design doc.
         *   Rejected: add an entry to the doc's "Alternatives Considered" section in the doc's own format: `#### A<n>: <the claim>` with Pros, Cons and Reason for Rejection, noting that it came from a review. Write an ADR too if the rejection meets the three criteria in `references/domain-modeling.md`.
         *   Set `Status:` and fill `Resolution:` in the report.
-    4.  At the end of a design report: no finding accepted and the report was complete → doc `approved`; otherwise doc stays `reviewed` and the footer recommends `/clew:review-design recheck`.
+    4.  At the end of a design report: no finding accepted, none left open and the report was complete → doc `approved`. At least one finding accepted → doc stays `reviewed` and the footer recommends `/clew:review-design recheck`. A finding left open → doc stays `reviewed` and the footer recommends `/clew:resolve`. No finding accepted and a lens did not run → doc stays `reviewed` and the footer recommends the review command that runs that lens again (the lens has not read the doc, and a recheck reads only a diff).
     5.  Code reports:
         *   Accepted findings are fixed in the code.
         *   After the last finding, find the test and type check commands as `implement` does (step 5), run them, show their output, stage only the files changed for the fixes (by path), and commit them as one commit with the message `<feature> <NN> fix: <short claim>`. If tests fail after a fix, show the output and stay in `resolve` until the user decides. The fix message never starts with `<feature> <NN>:`, so the `review-code` lookup cannot match it.
@@ -958,7 +1029,7 @@ The text of every skill, agent and reference is rewritten, not copied. These are
 
     The fixtures are drafted by the assistant and **must be reviewed by the author, who hardens at least one flaw, before any run**; the author also judges the false alarms. A document is a `draft` in a worktree: `tests/eval/worktree.sh design <fixture>` clones the local tag `eval-base` alone (no other refs or objects and no remote, so neither a read of the code root nor a `git` command can reach the expectations; the tag predates every `evals/` folder), copies the document to `docs/designs/<fixture>.md` and prints the path. The harness runs `/clew:review-design <level> <fixture>` there. A reviewer also receives absolute paths under the plugin folder, so every run uses `--plugin-dir` on the copy that `tests/eval/plugin-copy.sh` exports from HEAD without `evals/`, `tests/` and `docs/` (whose item 23 names the flaws). `eval-base` is never pushed or moved.
 
-    Run each document three times per skill and level, so twelve runs per level. The expectations name the planted flaw. Baselines: the author's `plan-judger` for `quick`, and the `egm-review` skill run with its "Consolidated report" option for `full`. `skill-creator` compares a skill with no skill or with an older version of itself, not two different skills, so each baseline is run by its own recipe in `tests/eval/README.md` (the same document, the same worktree) and `tests/eval/blind.py` shuffles the findings of both tools into one unlabeled list with a key that the author opens after judging. The pass rule is the one in the Goals: in at least seven of the twelve runs the skill catches at least as many planted flaws as its baseline, and its false-alarm rate is not more than ten percentage points above the baseline's. One asymmetry is recorded, not hidden: `quick-reviewer` receives the code root and `plan-judger` receives only the document, so on `missing-file` the baseline can catch the flaw only if its run is given file access; the recipe gives it the worktree, and a run in which it could not read the files is reported as such.
+    Run each document three times per skill and level, so twelve runs per level. The expectations name the planted flaw. Baselines: the author's `plan-judger` for `quick`, and the `egm-review` skill run with its "Consolidated report" option for `full`. `skill-creator` compares a skill with no skill or with an older version of itself, not two different skills, so each baseline is run by its own recipe in `tests/eval/README.md` (the same document, the same worktree) and `tests/eval/blind.py` shuffles the findings of the tools into one unlabeled list with a key that the author opens after judging; for `full` the list also carries the findings of the `quick` runs on the same fixtures, as a third source. The pass rule is the one in the Goals (a run passes when the skill catches the planted flaw, or when both tools miss it and the skill has at least as many judged-real findings; the skill needs seven of twelve runs and a pooled false-alarm rate not more than ten percentage points above the baseline's), and so is the decision rule for `full`. One asymmetry is recorded, not hidden: `quick-reviewer` receives the code root and `plan-judger` receives only the document, so on `missing-file` the baseline can catch the flaw only if its run is given file access; the recipe gives it the worktree, and a run in which it could not read the files is reported as such.
 
 #### 24. `skills/review-code/evals/evals.json` and eight files under `skills/review-code/evals/files/` (Create)
 
@@ -1049,7 +1120,14 @@ The items above are files, not tickets: one ticket usually touches several items
 5.  **Tickets and implementation**: items 8, 9, 10. Result: `/clew:tickets` and `/clew:implement` work on a feature.
 6.  **Code review loop**: items 11, 7 (code findings), 13 (`code-standards`, `code-spec`), 1. Result: `/clew:review-code` reviews a ticket's commit and `/clew:resolve` fixes its findings.
 7.  **Full review**: items 6 (`full`, and `recheck` after `full`), 13 (the other eight lenses), 22, 1. Result: `/clew:review-design full` runs the four phases.
-8.  **A/B evaluation and pre-release check**: items 23 and 24, then the pre-release check from the Verification Plan. Result: the evaluation results and the check result decide whether v1 is tagged.
+8.  **Pre-release check and A/B evaluation**: run the pre-release check from the Verification Plan first, because a failed probe invalidates the A/B runs, then run the A/B evaluation. Items 23 and 24 are built; this stage runs them. Result: the check result and the evaluation results decide whether v1 is tagged.
+
+**Changes after build.** The edits of the recheck review of 2026-11-23 change files that are already built. These are reworked before stage 8 runs:
+
+*   `tests/eval/README.md`, "Pass rule": pooled false-alarm rate, run pairing, the empty pool, and `quick` as a third source in the blind list for `full`, with the decision rule for `full`.
+*   `skills/next/SKILL.md` and a new folder in `tests/next/fixtures/`: the row "review incomplete" of the `next` table.
+*   `skills/review-design/SKILL.md` and `references/state.md`: step 7 states the number of pre-existing problems after a `recheck`; a `recheck` copies every `## Not run (not counted)` line of its source report, never sets `approved` after one, and ends with the review at the source level (the stop line of a stopped `full` run is the special case that exists today).
+*   `skills/resolve/SKILL.md`: step 5 footer text for a lens that did not run, if its wording differs from item 7 step 4.
 
 Stages 1 to 5 are built by hand (or with EGM and Pocock's skills), because the skills they create do not exist yet. From stage 6 on, the remaining stages are built as clew tickets through `/clew:implement`.
 
@@ -1073,7 +1151,7 @@ Stages 1 to 5 are built by hand (or with EGM and Pocock's skills), because the s
 *   **Install check**: `claude --plugin-dir .` lists the nine `/clew:` skills (the eight flow skills and `tdd`) and the eleven `clew:` agent types; asking the agent to "start the next step" does not invoke a flow skill.
 *   **Journeys**: Walk CUJ 1 to CUJ 7 by hand in a scratch repository. For CUJ 5, run `review-design` in a session where the `clew:` agent types are not available and confirm it stops. For CUJ 3, run `implement` right after `resolve` in one conversation and confirm it stops. For CUJ 7, change a `Status:` line by hand and run `next`.
 *   **Rule tests**: `tests/next/run.sh` (one fixture folder for each row of the `next` table, the count check on a malformed `Status:`, the two-feature journey) and `tests/review-design/run.sh` (the stopped and the completed `full` run, and the rechecks after each); both run `claude -p` and are not deterministic. `tests/git-commands/check.sh` tests, without `claude`, the git commands that the skills run (the commit lookup by message with none, one and several matches and after an amend or a rebase, the patch of a commit with no parent, and the exit status of `git diff --no-index`); it does not test the skills. A recheck with an empty diff, a hook failure and the default-branch warning in `implement`, and the `## Pre-existing` heading in the count check depend on the model and are walked by hand with the journeys (CUJ 3 for `implement` after `resolve`).
-*   **Pre-release check**: the four probes in "Fresh-eyes reviewers", run on the plugin installed from the cache: `../../references/` resolution, `omitClaudeMd` and the `tools` limit (each with a positive control, the `tools` probe judged by the files on disk) and the brief marker (an instruction, not enforced). If probe 2 or 3 fails, use the fallback in "Fresh-eyes reviewers".
+*   **Pre-release check**: the five probes in "Fresh-eyes reviewers", run on the plugin installed from the cache: `../../references/` resolution, `omitClaudeMd` and the `tools` limit (each with a positive control, the `tools` probe judged by the files on disk), the brief marker (an instruction, not enforced) and a reviewer's `Read` of a file outside the project. If probe 2, 3 or 5 fails, use the fallback in "Fresh-eyes reviewers".
 *   **A/B evaluation**: Run items 23 and 24 against the baselines by the recipes in `tests/eval/README.md` (`skill-creator` does not compare two different skills; it may grade the expectations of `evals.json`), three runs per document, with the blind list of `tests/eval/blind.py` and the pass rule from the Goals. A review skill ships only if it passes.
 *   **Dogfooding**: Once `interview`, `design`, `review-design` and `resolve` exist, use clew in this repository for the remaining skills' tickets.
 
