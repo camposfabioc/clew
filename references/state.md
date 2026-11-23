@@ -78,7 +78,7 @@ Resolution: <filled by resolve: what changed, or why rejected>
 *   Reviewer severities map as `Blocker` → `high`, `Major` → `medium`, `Nit` → `low`.
 *   Two final headings have no `Status:` line and are not findings:
     *   `## Pre-existing (not counted)`: problems a recheck found outside the diff.
-    *   `## Not run (not counted)`: one line `- <lens>: <reason>` for each reviewer that did not finish. A `full` review that stopped after phase 1 adds the line `- phases 2-4: not run, phase 1 reported a Blocker`. A `recheck` whose source `full` report has that line copies it. A review with a line under this heading never sets `approved`.
+    *   `## Not run (not counted)`: one line `- <lens>: <reason>` for each reviewer that did not finish. A `full` review that stopped after phase 1 adds the line `- phases 2-4: not run, phase 1 reported a Blocker`. A `recheck` copies every line under this heading of its source report. A review with a line under this heading never sets `approved`, and neither does a `recheck` that copied one: the next command is the review at the source level (`quick` or `full`), which reads the whole doc again.
 
 ### Count check
 

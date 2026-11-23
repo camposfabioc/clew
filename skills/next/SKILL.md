@@ -46,6 +46,7 @@ Reply in the user's language, but print stage names and commands exactly as writ
     | 4 | design doc `draft`, no design report | `ready for review` | `/clew:review-design quick` | new session |
     | 5 | the latest design report has an `open` finding | `resolving` | `/clew:resolve` | same session |
     | 5b | design doc `reviewed`, the latest design report has no `open` and no `accepted` finding, and it holds the stop line defined in `state.md` under `## Not run (not counted)` | `design not fully reviewed` | `/clew:review-design full` | new session |
+    | 5c | design doc `reviewed`, the latest design report has no `open` and no `accepted` finding, and it has a line under `## Not run (not counted)` for a lens that did not finish (not the stop line of row 5b) | `review incomplete` | `/clew:review-design <source level>` | new session |
     | 6 | design doc `reviewed`, and either every finding of the latest design report is closed with at least one `accepted`, or tickets exist | `design changed after review` | `/clew:review-design recheck` if a `.before.md` copy exists, otherwise `/clew:review-design quick` | new session |
     | 7 | design doc `approved`, no tickets | `ready to split` | `/clew:tickets` | same session |
     | 8 | a code report has an `open` finding | `resolving code` | `/clew:resolve <NN>` | same session |
@@ -58,6 +59,7 @@ Reply in the user's language, but print stage names and commands exactly as writ
 
     Notes on the rows:
     *   Rows 1 and 2 are about `brief.md` and the design doc. A feature with a design doc but no `brief.md` is row 1.
+    *   Row 5c: the source level is the level (`quick` or `full`) of the latest design report whose level is `quick` or `full`; the latest report may be a `recheck` that copied the line. A recheck reads only a diff, so it cannot give that lens the whole doc.
     *   "No design report" in row 4 means no report with the level `quick`, `full` or `recheck`. The latest design report is the one with the highest file name among them.
     *   A design doc whose `Status:` is outside `draft`, `reviewed` and `approved`, or a ticket whose `Status:` is outside `ready`, `in-progress`, `in-review` and `done`, is a malformed file: treat it like row 3 and name the file and the value.
     *   Before you report `state not recognised`, list `reviews/` and `tickets/` of that feature again and walk the rows once more; most misses are an unread file.

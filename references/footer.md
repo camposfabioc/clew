@@ -125,6 +125,14 @@ Next: /clew:review-design full (new session)
 Alternatives: none
 ```
 
+After a `review-design recheck` whose source report has a lens that did not finish, with no findings (the source level is `quick` or `full`):
+
+```text
+---
+Next: /clew:review-design quick (new session)
+Alternatives: none
+```
+
 After the last ticket is `done`:
 
 ```text

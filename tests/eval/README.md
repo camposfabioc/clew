@@ -17,7 +17,8 @@ Material for ticket 08. Nothing here runs by itself: each run costs tokens, and 
 ## Before any run
 
 *   The author reads the eight fixtures and hardens at least one planted flaw. The fixtures were drafted by the assistant, which is the same model family as the reviewers, so the flaws may be easier to find than a human would plant.
-*   The author decides the labels of each finding: **planted** (one of the expectations in `evals.json`), **real but not planted** (a true flaw in the fixture) or **false alarm**. A tool is scored on planted flaws caught and on the share of false alarms among all its findings.
+*   The author decides the labels of each finding: **planted** (one of the expectations in `evals.json`), **real but not planted** (a true flaw in the fixture) or **false alarm**. A real but not planted finding counts as neither a catch nor a false alarm. The author tallies by hand (A35); judge each `quick` finding once and reuse its label where the `full` list repeats it.
+*   The author wrote the skills under test with the assistant, which is the same model family as the reviewers; read a pass with that in mind.
 
 ## One run (clew side)
 
@@ -61,4 +62,17 @@ The splitter starts a clew finding at `## F<n>:`; the clew headings `## Pre-exis
 
 ## Pass rule
 
-In at least seven of the twelve runs, the clew skill catches at least as many planted flaws as its baseline, and its false-alarm rate (false alarms divided by all findings) is not more than ten percentage points above the baseline's. A review skill ships only if it passes.
+Pair the skill run and the baseline run of one fixture by their order (run 1 with run 1, and so on). The pairing is arbitrary and only fixes which two runs are compared.
+
+*   **A run passes** when the skill catches the planted flaw, or when both the skill and its baseline miss it and the skill has at least as many judged-real findings (planted or real but not planted) as the baseline.
+*   **The skill passes** when at least seven of its twelve runs pass and its false-alarm rate is not more than ten percentage points above the baseline's. The rate is false alarms divided by all findings, pooled across the twelve runs, not computed per run. A pool with no findings has a rate of 0.
+*   A review skill ships only if it passes.
+
+### Decision rule for `full`
+
+The blind list of `full` also carries the findings of `quick` on the same fixtures, as a third source (`quick=runs/quick-<fixture>-<n>.md` next to `clew=` and `baseline=`). `full` stays in v1 only if both hold:
+
+*   on at least two of the four fixtures, the union of its three runs holds a planted or judged-real finding that the union of the three `quick` runs on that fixture lacks;
+*   its pooled false-alarm rate is not more than ten percentage points above `quick`'s.
+
+The fixtures plant the flaw types that `quick-reviewer` already covers and none about scope, structure or architecture, which are what the other `full` lenses add. A result that removes `full` therefore means that `full` was not shown to add value on these fixtures, not that those lenses add nothing. If the rule passes too easily in the labels, tune it then (A28, A29).

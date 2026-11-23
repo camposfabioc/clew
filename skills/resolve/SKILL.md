@@ -72,7 +72,7 @@ Reply in the user's language. Every file you write is in English.
         *   a finding is left open: `Next: /clew:resolve` (same session), so that no open finding is carried past a recheck;
         *   no finding is open and one was accepted: `Next: /clew:review-design recheck <feature>` (new session);
         *   no finding accepted and the doc is `approved`: `Next: /clew:tickets` (same session);
-        *   a lens did not run and nothing was accepted: `Next:` the review command that runs it again.
+        *   a lens did not run and nothing was accepted: `Next: /clew:review-design <source level> <feature>` (new session), where the source level is `quick` or `full`, that of the latest report of those two levels (the report you walked may be a `recheck` that copied the line); a recheck reads only a diff, so it cannot give that lens the whole doc.
 
 ## Code reports
 
