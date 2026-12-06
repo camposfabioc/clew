@@ -5,7 +5,7 @@
 
 Agent skills for [Claude Code](https://claude.com/claude-code) that take an idea through design, fresh-eyes review, tickets, implementation and code review.
 
-**The problem.** An agent that interviews you and then writes the design reviews its own work with the same assumptions it built up in the conversation. That is not a review. And once a task spans several sessions, nothing tells you which step comes next.
+**The problem.** An agent that interviews you, writes the design and then reviews it shares the assumptions it built up in the conversation, so that review checks nothing. And once a task spans several sessions, nothing tells you which step comes next.
 
 **What clew does about it.**
 
