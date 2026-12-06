@@ -1,6 +1,6 @@
 # A/B evaluation harness (design doc, items 23 and 24)
 
-Material for ticket 08. Nothing here runs by itself: each run costs tokens, and the judge is the author.
+Material for stage 8 of the design doc's build order (A/B evaluation and pre-release check). Nothing here runs by itself: each run costs tokens, and the judge is the author.
 
 ## Pieces
 

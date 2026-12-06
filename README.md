@@ -1,12 +1,40 @@
 # clew
 
-Agent skills that take an idea through design, fresh-eyes review, tickets, implementation and code review. The name comes from the clew, the ball of thread Ariadne gave Theseus: the files on disk carry you from one step to the next.
+[![CI](https://github.com/camposfabioc/clew/actions/workflows/ci.yml/badge.svg)](https://github.com/camposfabioc/clew/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-Each skill starts with no memory and reads the state from files. Decisions stay with you, in the main session. Critique comes from fresh eyes: a reviewer that starts with no conversation history and sees only a closed list of files.
+Agent skills for [Claude Code](https://claude.com/claude-code) that take an idea through design, fresh-eyes review, tickets, implementation and code review.
+
+**The problem.** An agent that interviews you and then writes the design reviews its own work with the same assumptions it built up in the conversation. That is not a review. And once a task spans several sessions, nothing tells you which step comes next.
+
+**What clew does about it.**
+
+*   **Decisions stay with you.** Every choice is made in the main session. A reviewer only reports; you accept or reject each finding.
+*   **Critique comes from fresh eyes.** Each review runs in a read-only subagent that has no conversation history and receives a closed list of files ([ADR-0002](docs/adr/0002-main-session-decides-fresh-eyes-critique.md)).
+*   **The files carry the state.** Briefs, design docs, review reports and tickets are plain Markdown. Every skill starts with no memory and reads where you are from them, and `/clew:next` tells you the command to run.
+
+The name comes from the clew, the ball of thread Ariadne gave Theseus.
+
+## What a review looks like
+
+A finding from a real review of clew by its own `code-standards` reviewer, shortened with `...` (full reports in [docs/examples](docs/examples/README.md)):
+
+```text
+## F1: The stop marker line and the phase lists are restated in several files although state.md says to define a format once
+Status: accepted
+Severity: medium
+Lens: code-standards
+Where: skills/review-design/SKILL.md, step 4 ...; references/fresh-eyes.md ...; references/state.md ...
+Evidence: Patch, SKILL.md step 4: "holds the line `- phases 2-4: not run, phase 1 reported a Blocker` ..."
+Suggested change: Keep the literal marker line only in `state.md` (the "Not run" bullet) and have SKILL.md and `fresh-eyes.md` say "the stop line defined in `state.md`". ...
+Resolution: references/fresh-eyes.md, skills/review-design/SKILL.md: the stop line is written only in references/state.md ...
+```
+
+Each finding quotes the evidence and proposes one change. `Status` and `Resolution` are written later by `/clew:resolve`, after you decide.
 
 ## Install
 
-Requires Claude Code 2.1.271 or later.
+Requires Claude Code 2.1.271 or later, the minimum version named in EGM's notes on `omitClaudeMd`. See [Status](#status) for what has not been tested on clew's own plugin.
 
 ```sh
 claude plugin marketplace add camposfabioc/clew
@@ -75,6 +103,41 @@ claude plugin install clew@clew
 
 *   Add `.scratch/` to `.gitignore`. It holds working state for one person in one clone: briefs, reports, tickets and the feature log.
 *   Give `CLAUDE.md` the single line `@AGENTS.md`. Claude Code reads `CLAUDE.md` and does not read `AGENTS.md`.
+
+## Status
+
+Version 0.1.0. All nine skills and eleven reviewers are built. The author used clew's own review skills on its design doc and on the code of its `full` review ([examples](docs/examples/README.md)).
+
+What is checked:
+
+*   `tests/static/check.sh` and `tests/git-commands/check.sh` are deterministic and run in CI on every push.
+*   `tests/next/run.sh` and `tests/review-design/run.sh` run the skills through the `claude` CLI, so they cost tokens and depend on the model. They are not in CI.
+
+What is not done yet:
+
+*   **The A/B evaluation.** The harness and eight fixtures with planted flaws are in [tests/eval](tests/eval/README.md), with a pass rule written before any run. No run has been made, so clew has not been shown to catch more than its baselines (the author's `plan-judger`, EGM's `egm-review`, Pocock's `code-review`).
+*   **The pre-release probes.** The design assumes that Claude Code enforces `tools` and `omitClaudeMd` on plugin agents and lets a reviewer read the plugin's own files. The design doc lists probes for these, and they have not been run on clew's plugin.
+*   **The walk of the seven user journeys** (CUJs) in a scratch project.
+
+The author is using clew on new projects before running these, so v1.0.0 is not tagged. The reviewers and the author are the same model family, and the author wrote the skills; read any future pass with that in mind.
+
+## How it's built
+
+*   [docs/designs/clew.md](docs/designs/clew.md): the design doc, drafted with EGM and reviewed with clew's own `review-design`. It holds the problem, goals, user journeys, architecture, the alternatives considered with the reason each was rejected, and the build order.
+*   [docs/adr](docs/adr): five decisions, among them why critique comes from fresh eyes (0002), why the interview gives recommended answers (0003) and why reviewers are registered agents (0005).
+*   [GLOSSARY.md](GLOSSARY.md): the project's terms; skills and reviewers use them and avoid their synonyms.
+*   `skills/`: one `SKILL.md` per command, each under 125 lines. Shared rules live once in `references/`, for example the file formats in [references/state.md](references/state.md).
+*   `agents/`: the eleven reviewers, each with a read-only tool list (`Read`, `Grep`, `Glob`).
+*   [docs/examples](docs/examples/README.md): the real review reports of clew's own development.
+
+## Development
+
+```sh
+bash tests/static/check.sh
+bash tests/git-commands/check.sh
+```
+
+`.scratch/` holds the working state of one clone (briefs, reports, tickets) and is git-ignored. The local tag `eval-base` is used by the evaluation harness and must not be pushed; push branches by name, never with `--tags`.
 
 ## Credits
 

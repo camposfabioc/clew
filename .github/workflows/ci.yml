@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static checks (manifests, agents, references, eval files)
+        run: bash tests/static/check.sh
+      - name: Git command checks
+        run: bash tests/git-commands/check.sh
+      - name: Shellcheck
+        run: shellcheck --severity=warning tests/*/*.sh
+      - name: Python syntax
+        run: python3 -m py_compile tests/eval/blind.py
