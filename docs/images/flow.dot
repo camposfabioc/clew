@@ -1,0 +1,100 @@
+// The clew flow. Render with:  dot -Tpng -Gdpi=200 docs/images/flow.dot -o docs/images/flow.png
+// The text version that `/clew:next help` prints is references/flow.md; keep the two in step.
+digraph clew {
+  graph [rankdir=TB, bgcolor="white", pad=0.35, nodesep=0.55, ranksep=0.5,
+         fontname="Liberation Sans", fontsize=13, splines=true, newrank=true,
+         labelloc=t, label=<<B>The clew flow</B><BR/><FONT POINT-SIZE="11" COLOR="#5b6573">every arrow between commands is a command you type; no skill runs the next one</FONT>>];
+  node  [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=12,
+         margin="0.18,0.10", penwidth=1.4];
+  edge  [fontname="Liberation Sans", fontsize=10.5, color="#4a5568", fontcolor="#4a5568",
+         arrowsize=0.8, penwidth=1.3];
+
+  // --- command kinds -------------------------------------------------------
+  // main session: blue   fresh eyes: amber   new session: violet   result: green
+  node [fillcolor="#e8f1fd", color="#2b6cb0", fontcolor="#1a365d"];
+  interview [label=<<B>/clew:interview</B><BR/><FONT POINT-SIZE="10">main session</FONT>>];
+  design    [label=<<B>/clew:design</B><BR/><FONT POINT-SIZE="10">main session</FONT>>];
+  resolve   [label=<<B>/clew:resolve</B><BR/><FONT POINT-SIZE="10">main session: you accept or reject each finding</FONT>>];
+  tickets   [label=<<B>/clew:tickets</B><BR/><FONT POINT-SIZE="10">main session</FONT>>];
+  resolve_c [label=<<B>/clew:resolve</B><BR/><FONT POINT-SIZE="10">only if findings: you decide, code is fixed,<BR/>tests re-run, one fix commit</FONT>>];
+
+  node [fillcolor="#fff4dc", color="#b7791f", fontcolor="#5f370e"];
+  review_d  [label=<<B>/clew:review-design</B> quick | full<BR/><FONT POINT-SIZE="10">fresh eyes</FONT>>];
+  recheck_d [label=<<B>/clew:review-design recheck</B><BR/><FONT POINT-SIZE="10">fresh eyes: reads only the edits</FONT>>];
+  review_c  [label=<<B>/clew:review-code</B> NN<BR/><FONT POINT-SIZE="10">fresh eyes: Standards and Spec</FONT>>];
+  recheck_c [label=<<B>/clew:review-code</B> NN recheck<BR/><FONT POINT-SIZE="10">fresh eyes: reads only the fix commit</FONT>>];
+
+  node [fillcolor="#f1ebfd", color="#6b46c1", fontcolor="#322659"];
+  implement [label=<<B>/clew:implement</B> NN<BR/><FONT POINT-SIZE="10">new session: test-first with tdd,<BR/>tests + type check shown, commit</FONT>>];
+
+  // --- states and results --------------------------------------------------
+  node [shape=box, style="rounded,filled", fillcolor="#e6f6ec", color="#2f855a", fontcolor="#1c4532"];
+  approved [label=<design doc <B>approved</B>>];
+  done     [label=<ticket <B>done</B>>];
+  complete [label=<<B>feature complete</B>>];
+
+  node [shape=box, style="rounded,filled", fillcolor="#f4f5f7", color="#8a94a3", fontcolor="#2d3748"];
+  idea [label=<<B>idea</B>>, shape=oval];
+
+  // --- artifacts (files that carry the work) ------------------------------
+  node [shape=note, style=filled, fillcolor="#ffffff", color="#8a94a3", fontcolor="#4a5568",
+        fontname="Liberation Mono", fontsize=10, margin="0.12,0.07"];
+  edge [style=dashed, arrowhead=none, color="#a0aab8", penwidth=1.0];
+  f_brief   [label=".scratch/‹f›/brief.md\n+ GLOSSARY.md, docs/adr/"];
+  f_design  [label="docs/designs/‹f›.md\nStatus: draft"];
+  f_rep_d   [label="reviews/‹date›-‹level›.md\nStatus: reviewed"];
+  f_tickets [label="tickets/NN-‹name›.md\nready, Blocked by"];
+  f_impl    [label="ticket: in-review"];
+  f_rep_c   [label="reviews/‹date›-code-NN.md"];
+
+  interview -> f_brief;   {rank=same; interview; f_brief}
+  design    -> f_design;  {rank=same; design; f_design}
+  review_d  -> f_rep_d;   {rank=same; review_d; f_rep_d}
+  tickets   -> f_tickets; {rank=same; tickets; f_tickets}
+  implement -> f_impl;    {rank=same; implement; f_impl}
+  review_c  -> f_rep_c;   {rank=same; review_c; f_rep_c}
+
+  // --- the flow ------------------------------------------------------------
+  edge [style=solid, arrowhead=normal, color="#4a5568", penwidth=1.4];
+  idea -> interview -> design -> review_d -> resolve;
+
+  {rank=same; resolve; recheck_d}
+  resolve   -> approved  [label="  nothing accepted", color="#2f855a", fontcolor="#2f855a"];
+  resolve   -> recheck_d [label="doc edited"];
+  recheck_d -> resolve   [label="findings", color="#c05621", fontcolor="#c05621", constraint=false];
+  recheck_d -> approved  [label="  nothing found", color="#2f855a", fontcolor="#2f855a"];
+
+  approved -> tickets -> implement -> review_c;
+
+  {rank=same; resolve_c; recheck_c}
+  review_c  -> done      [label="  no findings", color="#2f855a", fontcolor="#2f855a"];
+  review_c  -> resolve_c [label="  findings"];
+  resolve_c -> done      [label="  nothing accepted", color="#2f855a", fontcolor="#2f855a"];
+  resolve_c -> recheck_c [label="code fixed"];
+  recheck_c -> resolve_c [label="findings", color="#c05621", fontcolor="#c05621", constraint=false];
+  recheck_c -> done      [label="  nothing found", color="#2f855a", fontcolor="#2f855a"];
+
+  done -> complete [label="  every ticket done"];
+
+  // --- the per-ticket box --------------------------------------------------
+  subgraph cluster_ticket {
+    label=<<B>for each ticket, in a new session</B>>; labeljust=r; fontname="Liberation Sans"; fontsize=11;
+    style="rounded,dashed"; color="#6b46c1"; fontcolor="#6b46c1"; penwidth=1.3; margin=16;
+    implement; f_impl; review_c; f_rep_c; resolve_c; recheck_c; done;
+  }
+
+  // --- legend (a row under the title) and /clew:next (at the bottom) ------
+  node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=10, margin="0.14,0.06"];
+  l1 [label="main session: you decide", fillcolor="#e8f1fd", color="#2b6cb0", fontcolor="#1a365d"];
+  l2 [label="fresh eyes: reviewer subagent with\nno conversation history", fillcolor="#fff4dc", color="#b7791f", fontcolor="#5f370e"];
+  l3 [label="new session: no prior context", fillcolor="#f1ebfd", color="#6b46c1", fontcolor="#322659"];
+  subgraph cluster_legend { label=""; style="rounded"; color="#cbd2dc"; margin=10; l1; l2; l3; }
+  {rank=same; l1; l2; l3}
+  l1 -> l2 -> l3 [style=invis, minlen=1];
+  l2 -> idea [style=invis];
+
+  next [label=<<B>/clew:next</B>  (any time)<BR/><FONT POINT-SIZE="10">reads the files above, says where each feature is<BR/>and which command comes next</FONT>>,
+        fontsize=11, margin="0.16,0.10", fillcolor="#f4f5f7", color="#8a94a3", fontcolor="#2d3748", style="rounded,filled,dashed"];
+  {rank=same; complete; next}
+  complete -> next [style=invis];
+}

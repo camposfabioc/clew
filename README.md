@@ -43,47 +43,11 @@ claude plugin install clew@clew
 
 ## The flow
 
-"Main session" means the conversation where you decide. "Fresh eyes" means a reviewer subagent with no conversation history. Every arrow between commands is a command you type; no skill runs the next one. The source of this diagram is [references/flow.md](references/flow.md).
+"Main session" means the conversation where you decide. "Fresh eyes" means a reviewer subagent with no conversation history. Every arrow between commands is a command you type; no skill runs the next one.
 
-```text
- IDEA
-  │
-  ▼
- /clew:interview ........ main session ....► .scratch/<f>/brief.md
-  │                                          (+ GLOSSARY.md, docs/adr/)
-  ▼
- /clew:design ........... main session ....► docs/designs/<f>.md   Status: draft
-  │
-  ▼
- /clew:review-design quick | full .. fresh eyes ..► reviews/<date>-<level>.md
-  │                                                 Status: reviewed
-  ▼
- /clew:resolve .......... main session: user accepts or rejects each finding
-  │    ├── nothing accepted ───────────────────────────────► Status: approved
-  │    └── doc edited ──► /clew:review-design recheck .. fresh eyes
-  │                           ├── nothing found ────────────► Status: approved
-  │                           └── findings ──► /clew:resolve again
-  ▼
- /clew:tickets .......... main session ....► tickets (ready, Blocked by)
-  ▼
- ┌── for each ticket, in a NEW session ─────────────────────────────────┐
- │ /clew:implement <NN> ── runs tdd ──► tests + type check shown,       │
- │                                      commit; ticket: in-review       │
- │ /clew:review-code <NN> .. fresh eyes ..► reviews/<date>-code-<NN>.md │
- │    ├── no findings ───────────────────────────────► ticket: done     │
- │ /clew:resolve (only if findings)                                     │
- │    ├── nothing accepted ──────────────────────────► ticket: done     │
- │    └── code fixed, tests re-run, fix commit                          │
- │          ──► /clew:review-code <NN> recheck .. fresh eyes ..         │
- │                ├── nothing found ─────────────────► ticket: done     │
- │                └── findings ──► /clew:resolve again                  │
- └──────────────────────────────────────────────────────────────────────┘
-  ▼
- feature complete
+![The clew flow: interview, design, review-design, resolve, tickets, then implement, review-code and resolve for each ticket](docs/images/flow.png)
 
- /clew:next  (any time: reads the files above, says where each feature is
-              and which command comes next)
-```
+The diagram source is [docs/images/flow.dot](docs/images/flow.dot) (Graphviz). `/clew:next help` prints a plain-text version, kept in [references/flow.md](references/flow.md).
 
 ## Skills
 
